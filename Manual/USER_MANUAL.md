@@ -37,19 +37,21 @@ CrewmateA350 supports two voice recognition modes, chosen with **Voice Mode** in
 
 The mic button on the toolbar is the master switch in both modes. When it is off the FO hears nothing, even with PTT held. The icon shows what the FO can hear:
 
-| Toolbar mic | Meaning                                            |
-| ----------- | -------------------------------------------------- |
-| Crossed out | Off. The FO hears nothing.                         |
-| Red         | Always listening. The FO hears everything.         |
-| Faded red   | Push-to-talk, ready. Hold the PTT button to speak. |
-| Green       | Push-to-talk, PTT held. The FO is listening.       |
+| Toolbar mic            | Meaning                                            |
+| ---------------------- | -------------------------------------------------- |
+| Crossed out            | Off. The FO hears nothing.                         |
+| Red                    | Always listening. The FO hears everything.         |
+| Faded red              | Push-to-talk, ready. Hold the PTT button to speak. |
+| Green                  | Push-to-talk, PTT held. The FO is listening.       |
+| Crossed out, faded red | Hold to Mute held. The FO hears nothing.           |
 
-### PTT and Mic On/Off Buttons
+### PTT, Mic On/Off and Hold to Mute Buttons
 
-Both buttons can be a keyboard key, mouse button 4 or 5, or a button or hat on a joystick, yoke, throttle or game controller. They work while MSFS has focus, including in fullscreen.
+Each button can be a keyboard key, mouse button 4 or 5, or a button or hat on a joystick, yoke, throttle or game controller. They work while MSFS has focus, including in fullscreen.
 
 - **PTT Button**: hold to talk in Push-to-talk mode.
 - **Mic On/Off**: works like clicking the toolbar mic, in either mode. It only works while the sim is connected.
+- **Hold to Mute**: the FO ignores you while it is held, in either mode, and listens again about half a second after you release it. Useful when you talk to ATC in another app: set it to the same button as your ATC talk key. It never switches the mic on.
 
 To set one, open **Settings → Microphone**, click **Set** and press the key or button. Press **Esc** or click **Cancel** to stop without changing it, and click **×** to clear it.
 
@@ -68,6 +70,7 @@ CrewMate does not take the key or button away from MSFS, so pick one that is not
 | **Voice Mode**                               | **Always listening** or **Push-to-talk**. See [Voice Modes](#voice-modes).                                                                         |
 | **PTT Button**                               | The key or button held to talk in Push-to-talk mode.                                                                                               |
 | **Mic On/Off**                               | A key or button that switches the mic on and off, like the toolbar mic.                                                                            |
+| **Hold to Mute**                             | A key or button that mutes the mic while held, for example while talking to ATC.                                                                   |
 | **Hold checklist on incorrect item**         | On: the FO repeats the challenge until the item is answered correctly. Off: the item is skipped and the checklist moves on.                        |
 | **Auto Ground lights control**               | On: the FO operates landing, taxi and strobe lights during the flows. Off: the lights are left to you.                                             |
 | **5 minutes cool down (for engine shutoff)** | On: the FO refuses to shut an engine down until five minutes have passed since landing, and says so. Off: engines can be shut down at any time.    |
@@ -504,7 +507,7 @@ Run silently — the FO checks spoilers armed, flaps and gear down, and calls ou
 - Adjust the **Voice Sensitivity** setting.
 - In Push-to-talk mode, check that a **PTT Button** is set and that the toolbar mic turns green while you hold it.
 
-**My PTT or Mic On/Off key does nothing while MSFS has focus**
+**My PTT, Mic On/Off or Hold to Mute key does nothing while MSFS has focus**
 
 - MSFS is probably running as administrator. Run CrewMate as administrator too.
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.2.0] - Unreleased
+
+- Talking to ATC in another app could trigger the FO - a new Hold to Mute button in Settings mutes the mic while held, and can be the same button as your ATC talk key - @marxio09dio
+
 ## [1.1.2] - 2026-11-12
 
 - Dome light went off at the end of the After Start flow - the FO now turns it off on "clear left" - @marxio09dio

@@ -12,7 +12,7 @@ import { Slider } from "@/components/ui/slider"
 import { useSettingsStore } from "@/store/settingsStore"
 import type { InputBinding, VoiceMode } from "@/types/input"
 
-type BindingTarget = "ptt" | "toggle"
+type BindingTarget = "ptt" | "toggle" | "holdMute"
 
 export function SettingsWindow() {
   const [availableSoundPacks, setAvailableSoundPacks] = useState<string[]>([])
@@ -55,6 +55,8 @@ export function SettingsWindow() {
   const setPttBinding = useSettingsStore((s) => s.setPttBinding)
   const micToggleBinding = useSettingsStore((s) => s.micToggleBinding)
   const setMicToggleBinding = useSettingsStore((s) => s.setMicToggleBinding)
+  const holdMuteBinding = useSettingsStore((s) => s.holdMuteBinding)
+  const setHoldMuteBinding = useSettingsStore((s) => s.setHoldMuteBinding)
 
   const [capturing, setCapturing] = useState<BindingTarget | null>(null)
 
@@ -132,7 +134,8 @@ export function SettingsWindow() {
     const unlisten = Promise.all([
       listen<InputBinding>("input_captured", (event) => {
         if (capturing === "ptt") setPttBinding(event.payload)
-        else setMicToggleBinding(event.payload)
+        else if (capturing === "toggle") setMicToggleBinding(event.payload)
+        else setHoldMuteBinding(event.payload)
         setCapturing(null)
       }),
       listen("input_capture_cancelled", () => setCapturing(null))
@@ -146,7 +149,7 @@ export function SettingsWindow() {
       invoke("cancel_input_capture").catch(() => {})
       unlisten.then((fns) => fns.forEach((f) => f()))
     }
-  }, [capturing, setPttBinding, setMicToggleBinding])
+  }, [capturing, setPttBinding, setMicToggleBinding, setHoldMuteBinding])
 
   return (
     <div className="min-h-screen bg-black text-white p-4">
@@ -291,7 +294,7 @@ export function SettingsWindow() {
           label="PTT Button"
           binding={pttBinding}
           capturing={capturing === "ptt"}
-          disabled={capturing === "toggle"}
+          disabled={capturing !== null && capturing !== "ptt"}
           onSet={() => setCapturing("ptt")}
           onCancel={() => setCapturing(null)}
           onClear={() => setPttBinding(null)}
@@ -300,10 +303,19 @@ export function SettingsWindow() {
           label="Mic On/Off"
           binding={micToggleBinding}
           capturing={capturing === "toggle"}
-          disabled={capturing === "ptt"}
+          disabled={capturing !== null && capturing !== "toggle"}
           onSet={() => setCapturing("toggle")}
           onCancel={() => setCapturing(null)}
           onClear={() => setMicToggleBinding(null)}
+        />
+        <BindingRow
+          label="Hold to Mute"
+          binding={holdMuteBinding}
+          capturing={capturing === "holdMute"}
+          disabled={capturing !== null && capturing !== "holdMute"}
+          onSet={() => setCapturing("holdMute")}
+          onCancel={() => setCapturing(null)}
+          onClear={() => setHoldMuteBinding(null)}
         />
         {voiceMode === "ptt" && !pttBinding && (
           <p className="text-xs text-slate-400">Push-to-talk needs a PTT button, or the FO hears nothing.</p>

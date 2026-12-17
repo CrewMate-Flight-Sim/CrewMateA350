@@ -15,18 +15,26 @@ type IconToolbarProps = {
   voiceEnabled: boolean
   voiceMode: VoiceMode
   pttHeld: boolean
+  holdMuted: boolean
   onToggleVoice: () => void
   voiceDisabled: boolean
 }
 
 const BASE_BTN = "w-9 h-9 p-0 bg-transparent border border-slate-700/50 transition"
 
-export function IconToolbar({ voiceEnabled, voiceMode, pttHeld, onToggleVoice, voiceDisabled }: IconToolbarProps) {
+export function IconToolbar({
+  voiceEnabled,
+  voiceMode,
+  pttHeld,
+  holdMuted,
+  onToggleVoice,
+  voiceDisabled
+}: IconToolbarProps) {
   const [alwaysOnTop, setAlwaysOnTop] = useState(false)
 
   // In push-to-talk the mic is only armed; it goes live while the PTT button is held
   const pttArmed = voiceEnabled && voiceMode === "ptt"
-  const micLive = voiceEnabled && (!pttArmed || pttHeld)
+  const micLive = voiceEnabled && !holdMuted && (!pttArmed || pttHeld)
 
   const timerRunning = usePreflightTimerStore((s) => s.isRunning)
   const remainingSeconds = usePreflightTimerStore((s) => s.remainingSeconds)
@@ -75,11 +83,13 @@ export function IconToolbar({ voiceEnabled, voiceMode, pttHeld, onToggleVoice, v
                 "hover:bg-cyan-400/10",
                 micLive && pttArmed && "border-emerald-400 hover:border-emerald-400",
                 micLive && !pttArmed && "border-red-400 hover:border-red-400",
-                !micLive && pttArmed && "border-red-400/40 hover:border-red-400/40"
+                !micLive && voiceEnabled && "border-red-400/40 hover:border-red-400/40"
               )}
             >
               {!voiceEnabled ? (
                 <MicOff className="w-5 h-5 text-cyan-300" />
+              ) : holdMuted ? (
+                <MicOff className="w-5 h-5 text-red-400/40" />
               ) : (
                 <Mic
                   className={cn(

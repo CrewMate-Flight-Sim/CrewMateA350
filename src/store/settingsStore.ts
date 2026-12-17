@@ -14,6 +14,7 @@ interface SettingsStore {
   voiceMode: VoiceMode
   pttBinding: InputBinding | null
   micToggleBinding: InputBinding | null
+  holdMuteBinding: InputBinding | null
   soundPack: string
   geSoundPack: string
   soundVolume: number
@@ -28,6 +29,7 @@ interface SettingsStore {
   setVoiceMode: (mode: VoiceMode) => void
   setPttBinding: (binding: InputBinding | null) => void
   setMicToggleBinding: (binding: InputBinding | null) => void
+  setHoldMuteBinding: (binding: InputBinding | null) => void
   setSoundPack: (pack: string) => void
   setGeSoundPack: (pack: string) => void
   setSoundVolume: (volume: number) => void
@@ -49,8 +51,12 @@ const applyConfidenceThreshold = async (threshold: number) => {
   await invoke("set_confidence_threshold", { threshold: toEngineThreshold(threshold) })
 }
 
-const applyMicBindings = async (ptt: InputBinding | null, toggle: InputBinding | null) => {
-  await invoke("set_mic_bindings", { ptt, toggle })
+const applyMicBindings = async ({
+  pttBinding,
+  micToggleBinding,
+  holdMuteBinding
+}: Pick<SettingsStore, "pttBinding" | "micToggleBinding" | "holdMuteBinding">) => {
+  await invoke("set_mic_bindings", { ptt: pttBinding, toggle: micToggleBinding, holdMute: holdMuteBinding })
 }
 
 type SettingsValues = {
@@ -64,6 +70,7 @@ export const useSettingsStore = create<SettingsStore>()(
       voiceMode: "continuous",
       pttBinding: null,
       micToggleBinding: null,
+      holdMuteBinding: null,
       soundPack: "Jenny",
       geSoundPack: "GE_Christopher",
       soundVolume: 100,
@@ -93,7 +100,7 @@ export const useSettingsStore = create<SettingsStore>()(
       },
       setPttBinding: (binding) => {
         set({ pttBinding: binding })
-        applyMicBindings(binding, get().micToggleBinding).catch((err) => {
+        applyMicBindings(get()).catch((err) => {
           console.error("[SettingsStore] Failed to apply PTT binding:", err)
         })
         if (!isUpdatingFromEvent) {
@@ -102,11 +109,20 @@ export const useSettingsStore = create<SettingsStore>()(
       },
       setMicToggleBinding: (binding) => {
         set({ micToggleBinding: binding })
-        applyMicBindings(get().pttBinding, binding).catch((err) => {
+        applyMicBindings(get()).catch((err) => {
           console.error("[SettingsStore] Failed to apply mic toggle binding:", err)
         })
         if (!isUpdatingFromEvent) {
           emit("settings-changed", { micToggleBinding: binding })
+        }
+      },
+      setHoldMuteBinding: (binding) => {
+        set({ holdMuteBinding: binding })
+        applyMicBindings(get()).catch((err) => {
+          console.error("[SettingsStore] Failed to apply hold to mute binding:", err)
+        })
+        if (!isUpdatingFromEvent) {
+          emit("settings-changed", { holdMuteBinding: binding })
         }
       },
       setSoundPack: (pack) => {
@@ -196,7 +212,7 @@ export const useSettingsStore = create<SettingsStore>()(
           invoke("set_voice_mode", { mode: state.voiceMode }).catch((err) => {
             console.error("[SettingsStore] Failed to restore voice mode:", err)
           })
-          applyMicBindings(state.pttBinding ?? null, state.micToggleBinding ?? null).catch((err) => {
+          applyMicBindings(state).catch((err) => {
             console.error("[SettingsStore] Failed to restore mic bindings:", err)
           })
         }
@@ -219,6 +235,9 @@ listen<Partial<SettingsValues>>("settings-changed", (event) => {
   }
   if (event.payload.micToggleBinding !== undefined) {
     useSettingsStore.setState({ micToggleBinding: event.payload.micToggleBinding })
+  }
+  if (event.payload.holdMuteBinding !== undefined) {
+    useSettingsStore.setState({ holdMuteBinding: event.payload.holdMuteBinding })
   }
   if (event.payload.soundPack !== undefined) {
     useSettingsStore.setState({ soundPack: event.payload.soundPack })
