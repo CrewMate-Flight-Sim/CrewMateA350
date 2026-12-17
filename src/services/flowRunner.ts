@@ -1,8 +1,8 @@
-import { simvarGet, simvarSet } from "@/API/simvarApi"
+import { readSimvar, simvarSet } from "@/API/simvarApi"
 import { delay } from "@/lib/utils"
 import { moveFlapsLever } from "@/services/flapsLever"
 import { getFlowById, resolveFlow } from "@/services/flowLoader"
-import { playSound, waitForSoundFinished } from "@/services/playSounds"
+import { playSound, playSoundAndWait } from "@/services/playSounds"
 import { useFlowStore } from "@/store/flowStore"
 import { usePerformanceStore } from "@/store/performanceStore"
 import { useSettingsStore } from "@/store/settingsStore"
@@ -16,7 +16,6 @@ import type { Flow, FlowStep, FlowConditionValue } from "@/types/flow"
 // ---------------------------------------------------------------------------
 
 const STEP_DELAY = { MIN: 500, MAX: 1500 }
-const SIMVAR = { READ_RETRIES: 5, READ_RETRY_DELAY: 150 }
 const STEP_VERIFY = { RETRIES: 5, DELAY: 300 }
 const DRIVE = { POLL_INTERVAL: 100, DEFAULT_TIMEOUT: 20000 }
 
@@ -35,20 +34,6 @@ const toNumber = (v: number | string) => (typeof v === "string" ? parseFloat(v) 
 // ---------------------------------------------------------------------------
 // SimVar I/O
 // ---------------------------------------------------------------------------
-
-async function readSimvar(expression: string): Promise<number | null> {
-  for (let attempt = 0; attempt < SIMVAR.READ_RETRIES; attempt++) {
-    try {
-      const value = await simvarGet(expression)
-      if (value !== null) return value
-    } catch (err) {
-      console.warn(`[FlowRunner] Failed to read "${expression}":`, err)
-      return null
-    }
-    await delay(SIMVAR.READ_RETRY_DELAY)
-  }
-  return null
-}
 
 async function writeSimvar(expression: string): Promise<void> {
   try {
@@ -297,7 +282,7 @@ class FlowRunner {
     const lastIdx = flow.steps.length - 1
 
     for (let i = 0; i <= lastIdx; i++) {
-      this.checkAbort(signal)
+      signal.throwIfAborted()
       const step = flow.steps[i]
       setStepIndex(i)
       setStepStatus(i, "executing")
@@ -337,7 +322,7 @@ class FlowRunner {
     }
 
     const currentValue = await readSimvar(step.read)
-    this.checkAbort(signal)
+    signal.throwIfAborted()
 
     console.log(`[FlowRunner] Step "${step.label}": read=${currentValue}, expect=${expectedValue}`)
 
@@ -349,7 +334,7 @@ class FlowRunner {
 
     if (step.flaps_lever) await moveFlapsLever(expectedValue)
     else await writeSimvar(step.on)
-    this.checkAbort(signal)
+    signal.throwIfAborted()
 
     await this.handlePostWrite(step, signal)
 
@@ -357,7 +342,7 @@ class FlowRunner {
       await this.abortableSleep(step.hold_ms, signal)
       const releaseExpr = step.release ?? step.on.replace(/^-?\d+\s+/, "0 ")
       await writeSimvar(releaseExpr)
-      this.checkAbort(signal)
+      signal.throwIfAborted()
     }
 
     if (step.skip_verify) {
@@ -380,7 +365,7 @@ class FlowRunner {
       value !== null && (step.until === "at_least" ? value >= target : value <= target)
 
     const startValue = await readSimvar(step.read)
-    this.checkAbort(signal)
+    signal.throwIfAborted()
     console.log(`[FlowRunner] Step "${step.label}": read=${startValue}, drive ${step.until} ${target}`)
 
     if (reached(startValue)) {
@@ -443,8 +428,9 @@ class FlowRunner {
 
     let verified = false
     for (let attempt = 0; attempt < STEP_VERIFY.RETRIES; attempt++) {
-      this.checkAbort(signal)
-      if (!step.skip_delay) await delay(STEP_VERIFY.DELAY)
+      signal.throwIfAborted()
+      // A quick step may check at once, but retries still give the sim time to report the new value
+      if (attempt > 0 || !step.skip_delay) await delay(STEP_VERIFY.DELAY)
       const newValue = await readSimvar(step.read)
       if (simvarMatchesExpected(newValue, expectedValue)) {
         verified = true
@@ -464,10 +450,8 @@ class FlowRunner {
   // ── Sound helpers ─────────────────────────────────────────────────────────
 
   private async playSyncSound(soundFile: string, signal?: AbortSignal): Promise<void> {
-    await waitForSoundFinished()
-    await playSound(soundFile)
-    await waitForSoundFinished()
-    if (signal) this.checkAbort(signal)
+    await playSoundAndWait(soundFile)
+    signal?.throwIfAborted()
   }
 
   private async playFlowStartSound(flow: Flow, signal: AbortSignal): Promise<void> {
@@ -488,13 +472,9 @@ class FlowRunner {
 
   // ── Abort / sleep helpers ─────────────────────────────────────────────────
 
-  private checkAbort(signal: AbortSignal): void {
-    if (signal.aborted) throw new Error("Flow aborted")
-  }
-
   private async abortableSleep(ms: number, signal: AbortSignal): Promise<void> {
     for (let elapsed = 0; elapsed < ms; elapsed += 100) {
-      this.checkAbort(signal)
+      signal.throwIfAborted()
       await delay(Math.min(100, ms - elapsed))
     }
   }

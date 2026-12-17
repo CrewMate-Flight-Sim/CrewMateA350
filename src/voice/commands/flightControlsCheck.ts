@@ -1,5 +1,6 @@
 import { executeFlow } from "@/services/flowRunner"
 import { playSound, waitForSoundFinished } from "@/services/playSounds"
+import { useFlightControlsCheckStore } from "@/store/flightControlsCheckStore"
 import { useTelemetryStore } from "@/store/telemetryStore"
 import type { Telemetry } from "@/store/telemetryStore"
 
@@ -10,22 +11,55 @@ const ELEVATOR_FULL_DOWN = -0.55
 const NEUTRAL_THRESHOLD = 0.05
 
 interface Step {
+  label: string
   condition: (t: Telemetry) => boolean
   sound: string
 }
 
 const STEPS: Step[] = [
-  { condition: (t) => t.elevatorDeflection > FULL_THRESHOLD, sound: "full_up.ogg" },
-  { condition: (t) => t.elevatorDeflection < ELEVATOR_FULL_DOWN, sound: "full_down.ogg" },
-  { condition: (t) => Math.abs(t.elevatorDeflection) < NEUTRAL_THRESHOLD, sound: "neutral.ogg" },
+  { label: "Move the elevator full up", condition: (t) => t.elevatorDeflection > FULL_THRESHOLD, sound: "full_up.ogg" },
+  {
+    label: "Move the elevator full down",
+    condition: (t) => t.elevatorDeflection < ELEVATOR_FULL_DOWN,
+    sound: "full_down.ogg"
+  },
+  {
+    label: "Elevator back to neutral",
+    condition: (t) => Math.abs(t.elevatorDeflection) < NEUTRAL_THRESHOLD,
+    sound: "neutral.ogg"
+  },
 
-  { condition: (t) => t.aileronDeflection < -FULL_THRESHOLD, sound: "full_left.ogg" },
-  { condition: (t) => t.aileronDeflection > FULL_THRESHOLD, sound: "full_right.ogg" },
-  { condition: (t) => Math.abs(t.aileronDeflection) < NEUTRAL_THRESHOLD, sound: "neutral.ogg" },
+  {
+    label: "Move the ailerons full left",
+    condition: (t) => t.aileronDeflection < -FULL_THRESHOLD,
+    sound: "full_left.ogg"
+  },
+  {
+    label: "Move the ailerons full right",
+    condition: (t) => t.aileronDeflection > FULL_THRESHOLD,
+    sound: "full_right.ogg"
+  },
+  {
+    label: "Ailerons back to neutral",
+    condition: (t) => Math.abs(t.aileronDeflection) < NEUTRAL_THRESHOLD,
+    sound: "neutral.ogg"
+  },
 
-  { condition: (t) => t.rudderDeflection < -FULL_THRESHOLD, sound: "full_left.ogg" },
-  { condition: (t) => t.rudderDeflection > FULL_THRESHOLD, sound: "full_right.ogg" },
-  { condition: (t) => Math.abs(t.rudderDeflection) < NEUTRAL_THRESHOLD, sound: "neutral.ogg" }
+  {
+    label: "Move the rudder full left",
+    condition: (t) => t.rudderDeflection < -FULL_THRESHOLD,
+    sound: "full_left.ogg"
+  },
+  {
+    label: "Move the rudder full right",
+    condition: (t) => t.rudderDeflection > FULL_THRESHOLD,
+    sound: "full_right.ogg"
+  },
+  {
+    label: "Rudder back to neutral",
+    condition: (t) => Math.abs(t.rudderDeflection) < NEUTRAL_THRESHOLD,
+    sound: "neutral.ogg"
+  }
 ]
 
 function waitFor(condition: (t: Telemetry) => boolean): Promise<void> {
@@ -55,12 +89,15 @@ export async function flightControlsCheck() {
   const check = ++latestCheck
   await waitForSoundFinished()
 
-  for (const step of STEPS) {
+  const { setStep } = useFlightControlsCheckStore.getState()
+  for (const [index, step] of STEPS.entries()) {
+    setStep({ label: step.label, index, total: STEPS.length })
     await waitFor(step.condition)
     if (check !== latestCheck) return
     await playSound(step.sound)
     await waitForSoundFinished()
   }
+  setStep(null)
 
   executeFlow("after_flight_controls_check")
 }

@@ -109,7 +109,7 @@ The before start flow takes TCAS out of standby and sets the transponder mode, t
 - Announce each engine start (e.g., "Starting engine one").
 - When ignition is set to NORMAL, PF and PM will start the AFTER START flow pattern. If anti‑ice will be used, flaps may be left as required.
 - After the AFTER START flow, complete the flight controls check when prompted.
-- Control check sequence: Full Up, Full Down, Neutral, Full Left, Full Right, Neutral, Rudder Full Left, Rudder Full Right, Neutral. The FO calls out each position as it is reached and waits for you.
+- Control check sequence: Full Up, Full Down, Neutral, Full Left, Full Right, Neutral, Rudder Full Left, Rudder Full Right, Neutral. The FO calls out each position as it is reached and waits for you. The main window shows the next position to move to.
 - When the controls check is complete, call for the AFTER START checklist.
 
 ![After Start flow pattern](Images/AFTER%20START%20FLOW%20PATTERN.png)

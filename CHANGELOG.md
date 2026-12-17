@@ -16,6 +16,7 @@
 - The preflight countdown could not be stopped - it now has a Stop button - @marxio09dio
 - "You can say" showed phrases like "flaps X" - it now shows the next flap setting and the engine number - @marxio09dio
 - Keep on top was forgotten when CrewMate closed - it is now remembered - @marxio09dio
+- The flight controls check gave no hint of the order the FO expects - the main window now shows the next position to move to - @marxio09dio
 
 ## [1.1.2] - 2026-11-12
 

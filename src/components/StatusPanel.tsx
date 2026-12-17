@@ -6,6 +6,7 @@ import { executeChecklist } from "@/services/checklistRunner"
 import { executeFlow } from "@/services/flowRunner"
 import type { VoiceHintPhase } from "@/services/voiceHintResolver"
 import { useChecklistStore } from "@/store/checklistStore"
+import { useFlightControlsCheckStore } from "@/store/flightControlsCheckStore"
 import { useFlowStore } from "@/store/flowStore"
 import { useFoPresenceStore } from "@/store/foPresenceStore"
 import { usePreflightTimerStore } from "@/store/preflightTimerStore"
@@ -28,6 +29,7 @@ export function StatusPanel({ connected, voiceEnabled, holdMuted, speechEngineEr
   const countdownRunning = usePreflightTimerStore((s) => s.isRunning)
   const stopCountdown = usePreflightTimerStore((s) => s.reset)
   const foAway = useFoPresenceStore((s) => s.isActive)
+  const controlsCheckStep = useFlightControlsCheckStore((s) => s.step)
   // Step statuses are a new array on every run, so a repeated failure shows again after a dismiss
   const [dismissed, setDismissed] = useState<unknown>(null)
 
@@ -68,6 +70,17 @@ export function StatusPanel({ connected, voiceEnabled, holdMuted, speechEngineEr
           ) : (
             <Phrases phase={hintPhase} />
           )}
+        </>
+      )
+    }
+
+    if (controlsCheckStep) {
+      return (
+        <>
+          <Progress title={controlsCheckStep.label} index={controlsCheckStep.index} total={controlsCheckStep.total} />
+          <p className="text-[13px] text-muted-foreground">
+            Your flight controls check. The FO calls each position as you reach it.
+          </p>
         </>
       )
     }
@@ -151,7 +164,7 @@ export function StatusPanel({ connected, voiceEnabled, holdMuted, speechEngineEr
     return <Message title="The FO is ready" text="Say a command, or run a flow below." />
   }
 
-  const isRunning = flowStep !== undefined || checklistItem !== undefined
+  const isRunning = flowStep !== undefined || checklistItem !== undefined || controlsCheckStep !== null
   const notice = [foAway && "FO outside", timelineEvent ?? (countdownRunning && "Preflight countdown")]
     .filter(Boolean)
     .join(" · ")
