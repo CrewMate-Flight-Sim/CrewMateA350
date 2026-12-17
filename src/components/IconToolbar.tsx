@@ -1,12 +1,12 @@
 import { invoke } from "@tauri-apps/api/core"
 import { Clock, Mic, MicOff, Pin, PlaneLanding, PlaneTakeoff, Settings } from "lucide-react"
-import { useState } from "react"
 
 import { Button, type ButtonProps } from "@/components/ui/button"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
 import { useFlowStore } from "@/store/flowStore"
 import { usePreflightTimerStore } from "@/store/preflightTimerStore"
+import { useSettingsStore } from "@/store/settingsStore"
 import { useTelemetryStore } from "@/store/telemetryStore"
 import type { VoiceMode } from "@/types/input"
 import { openLandingWindow, openSettingsWindow, openTakeoffWindow } from "@/windows/windowsHandler"
@@ -38,7 +38,7 @@ const MIC_STATES: Record<MicState, { word: string; hint: string; className: stri
     className: "border-success-text bg-transparent text-success-text hover:bg-success/20"
   },
   talking: { word: "Talking", hint: "Turn the mic off", className: MIC_HEARD },
-  muted: { word: "Muted", hint: "Release Hold to Mute to be heard again", className: MIC_ATTENTION },
+  muted: { word: "Muted", hint: "Release Hold to mute to be heard again", className: MIC_ATTENTION },
   waiting: { word: "Waiting", hint: "The FO hears you once the aircraft is loaded", className: MIC_QUIET },
   unavailable: { word: "No voice", hint: "Voice recognition is unavailable", className: MIC_ATTENTION }
 }
@@ -52,7 +52,8 @@ export function IconToolbar({
   holdMuted,
   onToggleVoice
 }: IconToolbarProps) {
-  const [alwaysOnTop, setAlwaysOnTop] = useState(false)
+  const alwaysOnTop = useSettingsStore((s) => s.alwaysOnTop)
+  const setAlwaysOnTop = useSettingsStore((s) => s.setAlwaysOnTop)
 
   const timerRunning = usePreflightTimerStore((s) => s.isRunning)
   const minutesLeft = usePreflightTimerStore((s) => Math.floor(s.remainingSeconds / 60))

@@ -8,6 +8,7 @@ export type VoiceHintPhase = {
 }
 
 const N1_IDLE_MAX = 15
+const FLAPS_POSITIONS = ["0", "1", "2", "3", "full"]
 const TAXI_MAX_IAS = 45
 const LINEUP_MAX_IAS = 60
 // Level enough to count as cruise, not a climb or descent
@@ -32,6 +33,10 @@ function enginesOff(t: Telemetry | null): boolean {
   const n1 = num(t, "engine1N1") ?? 0
   const n2 = num(t, "engine2N1") ?? 0
   return m1 < 0.5 && m2 < 0.5 && n1 < N1_IDLE_MAX && n2 < N1_IDLE_MAX
+}
+
+function enginesWith(t: Telemetry, state: "running" | "off"): number[] {
+  return [1, 2].filter((n) => (num(t, `mixture${n}`) ?? 0) >= 0.5 === (state === "running"))
 }
 
 type ResolveVoiceHintsArgs = {
@@ -59,6 +64,7 @@ export function resolveVoiceHints(args: ResolveVoiceHintsArgs): VoiceHintPhase |
   const alt = num(t, "alt") ?? 0
   const radioAlt = num(t, "radioAlt") ?? 0
   const flapsIndex = num(t, "flapsIndex") ?? 0
+  const flapsLever = Math.round(flapsIndex)
   const ground = isOnGround(t)
   const engOff = enginesOff(t)
   const transitionLevel = num(t, "transitionLevel") ?? 0
@@ -74,11 +80,11 @@ export function resolveVoiceHints(args: ResolveVoiceHintsArgs): VoiceHintPhase |
     if (
       (lastFl === "takeoff" || lastFl === "packs_on" || lastFl === "after_takeoff") &&
       !descending &&
-      flapsIndex > 0
+      flapsLever > 0
     ) {
       const climb: string[] = []
       if (landingGear === 1) climb.push("gear up")
-      climb.push("flaps X")
+      climb.push(`flaps ${FLAPS_POSITIONS[flapsLever - 1]}`)
       if (!autopilotOn) climb.push("autopilot on")
       return {
         id: "initial_climb",
@@ -107,7 +113,7 @@ export function resolveVoiceHints(args: ResolveVoiceHintsArgs): VoiceHintPhase |
     if (lastCl === "approach" && (landingGear !== 1 || flapsIndex < 3)) {
       const config: string[] = []
       if (landingGear !== 1) config.push("gear down")
-      config.push("flaps X")
+      if (flapsLever < FLAPS_POSITIONS.length - 1) config.push(`flaps ${FLAPS_POSITIONS[flapsLever + 1]}`)
       return {
         id: "approach",
         title: "Approach",
@@ -169,7 +175,7 @@ export function resolveVoiceHints(args: ResolveVoiceHintsArgs): VoiceHintPhase |
     return {
       id: "after_landing_hints",
       title: "After landing",
-      phrases: ["shutdown engine X", "taxi light off"]
+      phrases: [...enginesWith(t, "running").map((n) => `shutdown engine ${n}`), "taxi light off"]
     }
   }
 
@@ -255,7 +261,7 @@ export function resolveVoiceHints(args: ResolveVoiceHintsArgs): VoiceHintPhase |
     return {
       id: "engine_start",
       title: "Engine start",
-      phrases: ["starting engine X", "starting number X"]
+      phrases: enginesWith(t, "off").map((n) => `starting engine ${n}`)
     }
   }
 

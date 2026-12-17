@@ -403,6 +403,10 @@ export const DISCRETE_COMMAND_MAP: Record<string, () => void | Promise<void>> = 
   }
 }
 
+export function isFoCommand(command: unknown): boolean {
+  return typeof command === "string" && command in DISCRETE_COMMAND_MAP
+}
+
 // ─── FO command dispatcher (heading, altitude, speed, fma) ────────
 
 export async function dispatchFoCommand(commandType: string, payload: Record<string, unknown>): Promise<boolean> {

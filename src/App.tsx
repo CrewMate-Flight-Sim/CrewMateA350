@@ -48,9 +48,10 @@ function App() {
   useCallouts(takeoffVr)
   useAutoFlows()
   usePreflightTimer()
-  const { recognizedText, isValidCommand, isUnrecognized, speechKey, speechEngineError } = useSpeechCommands({
-    voiceEnabled
-  })
+  const { recognizedText, isValidCommand, isUnrecognized, ignoredReason, speechKey, speechEngineError } =
+    useSpeechCommands({
+      voiceEnabled
+    })
   const voiceHintPhase = useVoiceHints({ voiceEnabled, connected })
 
   useCloseConfirm()
@@ -118,6 +119,7 @@ function App() {
         text={recognizedText}
         isValidCommand={isValidCommand}
         isUnrecognized={isUnrecognized}
+        ignoredReason={ignoredReason}
         speechKey={speechKey}
       />
     </main>

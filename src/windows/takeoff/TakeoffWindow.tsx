@@ -153,7 +153,7 @@ export function TakeoffWindow() {
       </div>
 
       <Button onClick={() => getCurrentWindow().close()} className="mt-auto w-full">
-        OK
+        Close
       </Button>
     </main>
   )

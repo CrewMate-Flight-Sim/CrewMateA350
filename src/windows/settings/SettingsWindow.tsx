@@ -17,12 +17,8 @@ import type { InputBinding, VoiceMode } from "@/types/input"
 
 type BindingTarget = "ptt" | "toggle" | "holdMute"
 
-const MANUAL_URL = "https://github.com/CrewMate-Flight-Sim/CrewMateA350/blob/main/Manual/USER_MANUAL.md"
-
 const openManual = () => {
-  invoke("plugin:opener|open_url", { url: MANUAL_URL }).catch((error) =>
-    console.error("[SettingsWindow] Failed to open the manual:", error)
-  )
+  invoke("open_manual").catch((error) => console.error("[SettingsWindow] Failed to open the manual:", error))
 }
 
 export function SettingsWindow() {
@@ -189,7 +185,7 @@ export function SettingsWindow() {
         />
         <SelectRow
           id="outputDevice"
-          label="Output Device"
+          label="Output device"
           value={outputDevice ?? "default"}
           onChange={(v) => {
             const device = v === "default" ? null : v
@@ -200,7 +196,7 @@ export function SettingsWindow() {
         />
         <SelectRow
           id="inputDevice"
-          label="Input Device"
+          label="Input device"
           value={inputDevice ?? "default"}
           onChange={(v) => {
             const device = v === "default" ? null : v
@@ -212,7 +208,7 @@ export function SettingsWindow() {
             ...availableInputDevices.map((d) => ({ value: d.name, label: d.name }))
           ]}
         />
-        <SliderRow label="Sound Volume" value={soundVolume} onChange={setSoundVolume} min={0} max={200} />
+        <SliderRow label="Sound volume" value={soundVolume} onChange={setSoundVolume} min={0} max={200} />
         <SliderRow
           label="Required confidence"
           value={confidenceThreshold}
@@ -226,7 +222,7 @@ export function SettingsWindow() {
       <Section title="Microphone">
         <SelectRow
           id="voiceMode"
-          label="Voice Mode"
+          label="Voice mode"
           value={voiceMode}
           onChange={(v) => setVoiceMode(v as VoiceMode)}
           options={[
@@ -235,7 +231,7 @@ export function SettingsWindow() {
           ]}
         />
         <BindingRow
-          label="PTT Button"
+          label="PTT button"
           binding={pttBinding}
           capturing={capturing === "ptt"}
           disabled={capturing !== null && capturing !== "ptt"}
@@ -244,7 +240,7 @@ export function SettingsWindow() {
           onClear={() => setPttBinding(null)}
         />
         <BindingRow
-          label="Mic On/Off"
+          label="Mic on/off"
           binding={micToggleBinding}
           capturing={capturing === "toggle"}
           disabled={capturing !== null && capturing !== "toggle"}
@@ -253,7 +249,7 @@ export function SettingsWindow() {
           onClear={() => setMicToggleBinding(null)}
         />
         <BindingRow
-          label="Hold to Mute"
+          label="Hold to mute"
           binding={holdMuteBinding}
           capturing={capturing === "holdMute"}
           disabled={capturing !== null && capturing !== "holdMute"}
@@ -275,7 +271,7 @@ export function SettingsWindow() {
         />
         <CheckboxRow
           id="lightsControlMode"
-          label="Auto Ground lights control"
+          label="Auto ground lights control"
           checked={lightsControlMode === "virtual"}
           onChange={(checked) => setLightsControlMode(checked ? "virtual" : "user")}
         />

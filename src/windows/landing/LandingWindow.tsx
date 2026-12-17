@@ -123,7 +123,7 @@ export function LandingWindow() {
       </p>
 
       <Button onClick={() => getCurrentWindow().close()} className="mt-auto w-full">
-        OK
+        Close
       </Button>
     </main>
   )

@@ -1,6 +1,6 @@
-# CrewmateA350 — User Manual
+# CrewMate A350 — User Manual
 
-**CrewmateA350** is a virtual First Officer companion for the **Airbus A350** in Microsoft Flight Simulator. It listens to your voice, responds with audio callouts, runs automated cockpit flows, and guides you through interactive checklists — just like a real crew member.
+**CrewMate A350** is a virtual First Officer companion for the **Airbus A350** in Microsoft Flight Simulator. It listens to your voice, responds with audio callouts, runs automated cockpit flows, and guides you through interactive checklists — just like a real crew member.
 
 ---
 
@@ -28,7 +28,7 @@
 
 ### Voice Modes
 
-CrewmateA350 supports two voice recognition modes, chosen with **Voice Mode** in Settings:
+CrewMate A350 supports two voice recognition modes, chosen with **Voice mode** in Settings:
 
 | Mode                 | How it works                                                                                                    |
 | -------------------- | --------------------------------------------------------------------------------------------------------------- |
@@ -42,18 +42,18 @@ The mic button on the toolbar is the master switch in both modes. When it is off
 | **Listening** (green)          | Always listening. The FO hears everything.                  |
 | **Hold to talk** (green frame) | Push-to-talk, ready. Hold the PTT button to speak.          |
 | **Talking** (green)            | Push-to-talk, PTT held. The FO is listening.                |
-| **Muted** (red)                | Hold to Mute held. The FO hears nothing.                    |
+| **Muted** (red)                | Hold to mute held. The FO hears nothing.                    |
 | **Mic off** (grey)             | Off. The FO hears nothing.                                  |
 | **Waiting** (grey)             | The aircraft is not loaded yet. The FO hears nothing.       |
 | **No voice** (red)             | Voice recognition is unavailable. The main window says why. |
 
-### PTT, Mic On/Off and Hold to Mute Buttons
+### PTT, Mic on/off and Hold to mute Buttons
 
 Each button can be a keyboard key, mouse button 4 or 5, or a button or hat on a joystick, yoke, throttle or game controller. They work while MSFS has focus, including in fullscreen.
 
-- **PTT Button**: hold to talk in Push-to-talk mode.
-- **Mic On/Off**: works like clicking the toolbar mic, in either mode. It only works while the sim is connected.
-- **Hold to Mute**: the FO ignores you while it is held, in either mode, and listens again about half a second after you release it. Useful when you talk to ATC in another app: set it to the same button as your ATC talk key. It never switches the mic on.
+- **PTT button**: hold to talk in Push-to-talk mode.
+- **Mic on/off**: works like clicking the toolbar mic, in either mode. It only works while the sim is connected.
+- **Hold to mute**: the FO ignores you while it is held, in either mode, and listens again about half a second after you release it. Useful when you talk to ATC in another app: set it to the same button as your ATC talk key. It never switches the mic on.
 
 To set one, open **Settings → Microphone**, click **Set** and press the key or button. Press **Esc** or click **Cancel** to stop without changing it, and click **×** to clear it.
 
@@ -65,16 +65,16 @@ CrewMate does not take the key or button away from MSFS, so pick one that is not
 | -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Copilot**                                  | Which voice the FO speaks with (Jenny, Aria, Guy, Christopher).                                                                                    |
 | **Ground engineer**                          | The voice used by the ground engineer on the interphone.                                                                                           |
-| **Output Device**                            | Where the FO's audio is played. Useful if you keep the sim on one device and voices on another.                                                    |
-| **Input Device**                             | Which microphone the speech engine listens to.                                                                                                     |
-| **Sound Volume**                             | How loud the FO's audio is (0–200; above 100 amplifies).                                                                                           |
+| **Output device**                            | Where the FO's audio is played. Useful if you keep the sim on one device and voices on another.                                                    |
+| **Input device**                             | Which microphone the speech engine listens to.                                                                                                     |
+| **Sound volume**                             | How loud the FO's audio is (0–200; above 100 amplifies).                                                                                           |
 | **Required confidence**                      | How confident the engine must be before accepting a command (50–100). Lower is more tolerant and may accept the wrong command; higher is stricter. |
-| **Voice Mode**                               | **Always listening** or **Push-to-talk**. See [Voice Modes](#voice-modes).                                                                         |
-| **PTT Button**                               | The key or button held to talk in Push-to-talk mode.                                                                                               |
-| **Mic On/Off**                               | A key or button that switches the mic on and off, like the toolbar mic.                                                                            |
-| **Hold to Mute**                             | A key or button that mutes the mic while held, for example while talking to ATC.                                                                   |
+| **Voice mode**                               | **Always listening** or **Push-to-talk**. See [Voice Modes](#voice-modes).                                                                         |
+| **PTT button**                               | The key or button held to talk in Push-to-talk mode.                                                                                               |
+| **Mic on/off**                               | A key or button that switches the mic on and off, like the toolbar mic.                                                                            |
+| **Hold to mute**                             | A key or button that mutes the mic while held, for example while talking to ATC.                                                                   |
 | **Hold checklist on incorrect item**         | On: the FO repeats the challenge until the item is answered correctly. Off: the item is skipped and the checklist moves on.                        |
-| **Auto Ground lights control**               | On: the FO operates landing, taxi and strobe lights during the flows. Off: the lights are left to you.                                             |
+| **Auto ground lights control**               | On: the FO operates landing, taxi and strobe lights during the flows. Off: the lights are left to you.                                             |
 | **5 minutes cool down (for engine shutoff)** | On: the FO refuses to shut an engine down until five minutes have passed since landing, and says so. Off: engines can be shut down at any time.    |
 | **Approach deviation calls**                 | On: the FO calls speed, sink rate, bank, pitch, localizer and glide deviations between 1,000 ft and 50 ft. Off: no deviation calls.                |
 
@@ -200,9 +200,9 @@ Where a command takes a number, say it naturally: "two seven zero", "three hundr
 
 ### Preflight Timer
 
-| Say                                                                                     | What happens                                                             |
-| --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| "Let's prepare the aircraft" / "Let's prepare the flight" / "Let's set up the aircraft" | Starts the preflight countdown timer to help you track preparation time. |
+| Say                                                                                     | What happens                                                                                                  |
+| --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| "Let's prepare the aircraft" / "Let's prepare the flight" / "Let's set up the aircraft" | Starts the preflight countdown timer to help you track preparation time. **Stop** in the main window ends it. |
 
 ### Launching Flows by Voice
 
@@ -507,9 +507,9 @@ Run silently — the FO checks spoilers armed, flaps and gear down, and calls ou
 
 - Check that your microphone is selected and working.
 - Lower **Required confidence** in Settings.
-- In Push-to-talk mode, check that a **PTT Button** is set and that the toolbar mic changes from **Hold to talk** to **Talking** while you hold it.
+- In Push-to-talk mode, check that a **PTT button** is set and that the toolbar mic changes from **Hold to talk** to **Talking** while you hold it.
 
-**My PTT, Mic On/Off or Hold to Mute key does nothing while MSFS has focus**
+**My PTT, Mic on/off or Hold to mute key does nothing while MSFS has focus**
 
 - MSFS is probably running as administrator. Run CrewMate as administrator too.
 

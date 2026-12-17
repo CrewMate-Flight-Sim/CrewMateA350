@@ -1,26 +1,18 @@
 import * as updater from "@tauri-apps/plugin-updater"
 import { Download, RefreshCcw } from "lucide-react"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 
 import { Button } from "@/components/ui/button"
 import { TooltipProvider, Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
+
+const MESSAGE_MS = 5000
 
 type StatusKind = "idle" | "info" | "success" | "error"
 
 interface Status {
   message: string
   kind: StatusKind
-}
-
-const parseErrorMessage = (error: unknown): string => {
-  if (error instanceof Error && error.message) return error.message
-  if (typeof error === "string") return error
-  try {
-    return JSON.stringify(error)
-  } catch {
-    return "unknown error"
-  }
 }
 
 const STATUS_COLOUR: Record<StatusKind, string> = {
@@ -36,6 +28,14 @@ export function UpdateChecker() {
   const [installing, setInstalling] = useState(false)
   const [updateInfo, setUpdateInfo] = useState<updater.Update | null>(null)
 
+  // Results clear to give the space back; an available update and its progress stay
+  useEffect(() => {
+    const isResult = status.kind === "error" || (status.kind === "success" && !updateInfo)
+    if (!isResult) return
+    const timer = setTimeout(() => setStatus({ message: "", kind: "idle" }), MESSAGE_MS)
+    return () => clearTimeout(timer)
+  }, [status, updateInfo])
+
   const handleCheck = async () => {
     setChecking(true)
     setStatus({ message: "Checking…", kind: "info" })
@@ -49,10 +49,9 @@ export function UpdateChecker() {
         setUpdateInfo(res)
       }
     } catch (e) {
-      const details = parseErrorMessage(e)
       console.error("[UpdateChecker] Update check failed:", e)
       setStatus({
-        message: `Check failed (${details.slice(0, 80)}). Retry in a moment.`,
+        message: "Check failed, try again",
         kind: "error"
       })
     } finally {
@@ -83,10 +82,9 @@ export function UpdateChecker() {
       })
       setStatus({ message: "Relaunch to update", kind: "success" })
     } catch (e) {
-      const details = parseErrorMessage(e)
       console.error("[UpdateChecker] Install failed:", e)
       setStatus({
-        message: `Install failed (${details.slice(0, 80)}). Please retry.`,
+        message: "Update failed, try again",
         kind: "error"
       })
     } finally {
@@ -129,7 +127,7 @@ export function UpdateChecker() {
         <span
           aria-live="polite"
           title={status.message}
-          className={cn("truncate max-w-[140px] transition-colors", STATUS_COLOUR[status.kind])}
+          className={cn("truncate max-w-[150px] transition-colors", STATUS_COLOUR[status.kind])}
         >
           {status.message}
         </span>

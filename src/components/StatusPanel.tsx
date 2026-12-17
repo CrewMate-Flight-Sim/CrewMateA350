@@ -1,5 +1,5 @@
 import { CircleAlert, Loader2, X } from "lucide-react"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 
 import { Button } from "@/components/ui/button"
 import { executeChecklist } from "@/services/checklistRunner"
@@ -11,6 +11,7 @@ import { useFoPresenceStore } from "@/store/foPresenceStore"
 import { usePreflightTimerStore } from "@/store/preflightTimerStore"
 
 const MAX_PROBLEM_LINES = 3
+const RESULT_MS = 8000
 
 type StatusPanelProps = {
   connected: boolean
@@ -24,9 +25,13 @@ export function StatusPanel({ connected, voiceEnabled, holdMuted, speechEngineEr
   const flow = useFlowStore()
   const checklist = useChecklistStore()
   const timelineEvent = usePreflightTimerStore((s) => s.currentEvent)
+  const countdownRunning = usePreflightTimerStore((s) => s.isRunning)
+  const stopCountdown = usePreflightTimerStore((s) => s.reset)
   const foAway = useFoPresenceStore((s) => s.isActive)
   // Step statuses are a new array on every run, so a repeated failure shows again after a dismiss
   const [dismissed, setDismissed] = useState<unknown>(null)
+
+  const result = useRunResult()
 
   const { currentFlow } = flow
   const { currentChecklist } = checklist
@@ -131,7 +136,7 @@ export function StatusPanel({ connected, voiceEnabled, holdMuted, speechEngineEr
     }
 
     if (holdMuted) {
-      return <Message title="The FO can't hear you" text="Release Hold to Mute to talk." />
+      return <Message title="The FO can't hear you" text="Release Hold to mute to talk." />
     }
 
     if (hintPhase && hintPhase.phrases.length > 0) {
@@ -146,7 +151,10 @@ export function StatusPanel({ connected, voiceEnabled, holdMuted, speechEngineEr
     return <Message title="The FO is ready" text="Say a command, or run a flow below." />
   }
 
-  const notice = [foAway && "FO outside", timelineEvent].filter(Boolean).join(" · ")
+  const isRunning = flowStep !== undefined || checklistItem !== undefined
+  const notice = [foAway && "FO outside", timelineEvent ?? (countdownRunning && "Preflight countdown")]
+    .filter(Boolean)
+    .join(" · ")
 
   return (
     <section
@@ -154,13 +162,65 @@ export function StatusPanel({ connected, voiceEnabled, holdMuted, speechEngineEr
       className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto rounded-lg bg-card px-2.5 py-1.5"
     >
       {connected && notice && (
-        <p title={notice} className="shrink-0 truncate text-xs text-muted-foreground">
-          {notice}
-        </p>
+        <div className="flex shrink-0 items-center gap-2 text-xs text-muted-foreground">
+          <p title={notice} className="min-w-0 flex-1 truncate">
+            {notice}
+          </p>
+          {countdownRunning && (
+            // The negative margin keeps the click area at 24px without making the line taller
+            <Button
+              variant="ghost"
+              onClick={stopCountdown}
+              title="Stop the preflight countdown"
+              className="-my-1 h-6 px-1.5 text-xs text-foreground"
+            >
+              Stop
+            </Button>
+          )}
+        </div>
       )}
-      <div className="my-auto flex flex-col gap-1">{renderBody()}</div>
+      <div className="my-auto flex flex-col gap-1">
+        {connected && result && !isRunning && (
+          <p role="status" className="truncate text-[13px] text-muted-foreground">
+            {result}
+          </p>
+        )}
+        {renderBody()}
+      </div>
     </section>
   )
+}
+
+// Names the flow or checklist that just ended, for a few seconds
+function useRunResult(): string | null {
+  const [result, setResult] = useState<string | null>(null)
+
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const show = (name: string, outcome: string) => {
+      clearTimeout(timer)
+      setResult(`${name} ${outcome}`)
+      timer = setTimeout(() => setResult(null), RESULT_MS)
+    }
+    const unsubscribeFlow = useFlowStore.subscribe((state, prev) => {
+      if (prev.executionState !== "running" || !state.currentFlow) return
+      const hasFailures = state.stepStatuses.includes("failed")
+      if (state.executionState === "completed" && !hasFailures) show(state.currentFlow.name, "flow complete")
+      if (state.executionState === "aborted") show(state.currentFlow.name, "flow stopped")
+    })
+    const unsubscribeChecklist = useChecklistStore.subscribe((state, prev) => {
+      if (prev.executionState !== "running" || !state.currentChecklist) return
+      if (state.executionState === "completed") show(state.currentChecklist.name, "checklist complete")
+      if (state.executionState === "aborted") show(state.currentChecklist.name, "checklist stopped")
+    })
+    return () => {
+      clearTimeout(timer)
+      unsubscribeFlow()
+      unsubscribeChecklist()
+    }
+  }, [])
+
+  return result
 }
 
 function Title({ children }: { children: string }) {

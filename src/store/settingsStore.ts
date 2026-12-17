@@ -26,6 +26,7 @@ interface SettingsStore {
   confidenceThreshold: number
   postLandingShutdownEnabled: boolean
   deviationCallsEnabled: boolean
+  alwaysOnTop: boolean
   setVoiceEnabled: (enabled: boolean) => void
   setVoiceMode: (mode: VoiceMode) => void
   setPttBinding: (binding: InputBinding | null) => void
@@ -41,6 +42,7 @@ interface SettingsStore {
   setConfidenceThreshold: (threshold: number) => void
   setPostLandingShutdownEnabled: (enabled: boolean) => void
   setDeviationCallsEnabled: (enabled: boolean) => void
+  setAlwaysOnTop: (enabled: boolean) => void
 }
 
 let isUpdatingFromEvent = false
@@ -82,6 +84,7 @@ export const useSettingsStore = create<SettingsStore>()(
       confidenceThreshold: 85,
       postLandingShutdownEnabled: true,
       deviationCallsEnabled: true,
+      alwaysOnTop: false,
 
       setVoiceEnabled: (enabled) => {
         set({ voiceEnabled: enabled })
@@ -189,7 +192,9 @@ export const useSettingsStore = create<SettingsStore>()(
         if (!isUpdatingFromEvent) {
           emit("settings-changed", { deviationCallsEnabled: enabled })
         }
-      }
+      },
+      // Only the main window has this button, so there is no other window to tell
+      setAlwaysOnTop: (enabled) => set({ alwaysOnTop: enabled })
     }),
     {
       name: "voice-settings",
@@ -207,6 +212,11 @@ export const useSettingsStore = create<SettingsStore>()(
         const isMainWindow = getCurrentWindow().label === "main"
         if (isMainWindow && state?.outputDevice) {
           invoke("set_output_device", { device: state.outputDevice }).catch(() => {})
+        }
+        if (isMainWindow && state?.alwaysOnTop) {
+          invoke("set_always_on_top", { alwaysOnTop: true }).catch((err) => {
+            console.error("[SettingsStore] Failed to restore keep on top:", err)
+          })
         }
         if (isMainWindow && state?.inputDevice) {
           invoke("set_input_device", { device: state.inputDevice }).catch(() => {})
