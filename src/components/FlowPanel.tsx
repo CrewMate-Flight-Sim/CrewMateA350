@@ -1,62 +1,44 @@
-import { Play, Square } from "lucide-react"
-import { useEffect, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 
-import { Button } from "@/components/ui/button"
+import { RunRow } from "@/components/RunRow"
+import { getFlowGroups, getFlowPhase } from "@/services/flowGroups"
 import { ALL_FLOWS } from "@/services/flowLoader"
-import { executeFlow, abortFlow } from "@/services/flowRunner"
+import { abortFlow, executeFlow } from "@/services/flowRunner"
 import { useFlowStore } from "@/store/flowStore"
+import { useTelemetryStore } from "@/store/telemetryStore"
+import { useVoiceHintProgressStore } from "@/store/voiceHintProgressStore"
 
-export function FlowPanel() {
-  const { currentFlow, executionState } = useFlowStore()
-  const isRunning = executionState === "running"
-
-  const [selectedFlowId, setSelectedFlowId] = useState<string | null>(ALL_FLOWS[0]?.id ?? null)
+export function FlowPanel({ disabled }: { disabled: boolean }) {
+  const currentFlow = useFlowStore((s) => s.currentFlow)
+  const isRunning = useFlowStore((s) => s.executionState === "running")
+  const lastCompletedFlowId = useVoiceHintProgressStore((s) => s.lastCompletedFlowId)
+  const phase = useTelemetryStore((s) => getFlowPhase(s.telemetry, lastCompletedFlowId))
+  const groups = useMemo(() => getFlowGroups(phase), [phase])
+  const [selectedId, setSelectedId] = useState(ALL_FLOWS[0].id)
 
   useEffect(() => {
-    if (currentFlow) setSelectedFlowId(currentFlow.id)
+    if (currentFlow) setSelectedId(currentFlow.id)
   }, [currentFlow])
 
   return (
-    <div className="mt-1 space-y-1">
-      {/* Flow selector + play/stop */}
-      <div className="flex items-center gap-1.5">
-        <span className="text-amber-400 text-xs font-mono shrink-0">Flow</span>
-
-        <select
-          aria-label="Select flow"
-          value={selectedFlowId ?? ""}
-          onChange={(e) => setSelectedFlowId(e.target.value || null)}
-          disabled={isRunning && currentFlow?.id !== selectedFlowId}
-          className="flex-1 min-w-0 h-6 px-1.5 text-xs bg-transparent border border-slate-700/50 text-slate-200 rounded"
-        >
-          {ALL_FLOWS.map((flow) => (
-            <option key={flow.id} value={flow.id} className="bg-slate-900 text-slate-200">
+    <RunRow
+      label="Flow"
+      value={selectedId}
+      running={isRunning}
+      disabled={disabled}
+      onChange={setSelectedId}
+      onRun={() => executeFlow(selectedId)}
+      onStop={abortFlow}
+    >
+      {groups.map((group) => (
+        <optgroup key={group.label} label={group.label}>
+          {group.flows.map((flow) => (
+            <option key={flow.id} value={flow.id}>
               {flow.name}
             </option>
           ))}
-        </select>
-
-        <Button
-          onClick={() => {
-            if (isRunning && currentFlow?.id === selectedFlowId) {
-              abortFlow()
-            } else if (selectedFlowId) {
-              executeFlow(selectedFlowId)
-            }
-          }}
-          disabled={isRunning && currentFlow?.id !== selectedFlowId}
-          aria-label={isRunning && currentFlow?.id === selectedFlowId ? "Stop flow" : "Run flow"}
-          className={`h-6 px-2 text-xs bg-transparent border border-slate-700/50 hover:bg-amber-400/10 transition shrink-0 ${
-            isRunning && currentFlow?.id === selectedFlowId ? "border-amber-400 bg-amber-400/10" : ""
-          } ${isRunning && currentFlow?.id !== selectedFlowId ? "opacity-40" : ""}`}
-        >
-          {isRunning && currentFlow?.id === selectedFlowId ? (
-            <Square className="w-2.5 h-2.5 text-red-400" />
-          ) : (
-            <Play className="w-2.5 h-2.5 text-amber-300" />
-          )}
-        </Button>
-      </div>
-    </div>
+        </optgroup>
+      ))}
+    </RunRow>
   )
 }

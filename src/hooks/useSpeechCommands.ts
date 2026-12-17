@@ -37,8 +37,13 @@ export function useSpeechCommands({ voiceEnabled }: UseSpeechCommandsOptions) {
       if (event.payload?.message) setSpeechEngineError(event.payload.message)
     })
 
+    const unlistenStatus = listen<{ status?: string }>("speech_engine_status", (event) => {
+      if (event.payload?.status === "ready") setSpeechEngineError(null)
+    })
+
     return () => {
       unlistenError.then((f) => f())
+      unlistenStatus.then((f) => f())
     }
   }, [])
 

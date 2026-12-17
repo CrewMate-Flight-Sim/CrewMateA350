@@ -1,23 +1,28 @@
 import { emit } from "@tauri-apps/api/event"
 import { getCurrentWindow } from "@tauri-apps/api/window"
-import { Info } from "lucide-react"
-import { useEffect, useRef } from "react"
+import { useEffect, useRef, useState } from "react"
 
+import { PlanField } from "@/components/PlanField"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { TooltipProvider, Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip"
+import { NativeSelect } from "@/components/ui/native-select"
+import { useCloseOnEscape } from "@/hooks/useCloseOnEscape"
 import { usePerformanceStore } from "@/store/performanceStore"
-
-const SELECT_CLS =
-  "w-full h-8 bg-slate-900/50 border border-slate-600 text-white text-xs rounded-md px-2 focus:outline-none focus:ring-2 focus:ring-cyan-500"
 
 const V_SPEED_MIN = 100
 const V_SPEED_MAX = 200
+const V_SPEEDS = ["v1", "vr", "v2"] as const
+
+type VSpeed = (typeof V_SPEEDS)[number]
+
+const isOutOfRange = (speed: number) => speed !== 0 && (speed < V_SPEED_MIN || speed > V_SPEED_MAX)
 
 export function TakeoffWindow() {
   const { takeoff, setTakeoffData } = usePerformanceStore()
+  const [editing, setEditing] = useState<VSpeed | null>(null)
   const vSpeedsRef = useRef<HTMLDivElement>(null)
+
+  useCloseOnEscape()
 
   useEffect(() => {
     getCurrentWindow()
@@ -47,146 +52,109 @@ export function TakeoffWindow() {
     handleChange(e.target.name, e.target.value)
   }
 
-  const handleVSpeedWheel = (speed: "v1" | "vr" | "v2", deltaY: number) => {
+  const handleVSpeedWheel = (speed: VSpeed, deltaY: number) => {
     const current = takeoff[speed]
     const next = current ? current + (deltaY > 0 ? -1 : 1) : V_SPEED_MIN
     handleChange(speed, Math.max(V_SPEED_MIN, Math.min(V_SPEED_MAX, next)))
   }
 
-  const labelRow = "flex items-center gap-1 h-4"
+  // A half-typed speed is not a mistake yet
+  const isTyping = editing !== null && takeoff[editing] < V_SPEED_MIN
+  const outOfRange = V_SPEEDS.filter((s) => isOutOfRange(takeoff[s]) && !(isTyping && s === editing))
+  const entered = V_SPEEDS.map((s) => takeoff[s]).filter((speed) => speed !== 0)
+  const wrongOrder = !isTyping && entered.some((speed, i) => i > 0 && speed < entered[i - 1])
+
+  const getWarning = () => {
+    if (outOfRange.length > 0) {
+      const names = outOfRange.map((s) => s.toUpperCase()).join(", ")
+      return `Check ${names}: expected ${V_SPEED_MIN} to ${V_SPEED_MAX} kt.`
+    }
+    return wrongOrder ? "Check the speeds: V1 ≤ VR ≤ V2." : ""
+  }
 
   return (
-    <div className="h-screen bg-black text-white p-3 flex flex-col gap-3">
-      {/*  V Speeds */}
+    <main className="flex h-screen flex-col gap-2.5 bg-background p-3.5 text-foreground">
       <div ref={vSpeedsRef} className="grid grid-cols-3 gap-2">
-        {(["v1", "vr", "v2"] as const).map((speed) => (
-          <div key={speed} className="space-y-1">
-            <Label htmlFor={speed} className="text-[10px] font-mono text-cyan-400 uppercase tracking-widest">
-              {speed.toUpperCase()}
-            </Label>
+        {V_SPEEDS.map((speed) => (
+          <PlanField key={speed} id={speed} label={speed.toUpperCase()}>
             <Input
               type="number"
               id={speed}
               name={speed}
               min={V_SPEED_MIN}
               max={V_SPEED_MAX}
-              value={takeoff[speed] ?? ""}
+              value={takeoff[speed] || ""}
               onChange={handleNumberInput}
+              onFocus={() => setEditing(speed)}
+              onBlur={() => setEditing(null)}
               onWheel={(e) => handleVSpeedWheel(speed, e.deltaY)}
-              className="h-8 bg-slate-900/50 border-slate-600 text-white text-xs font-mono text-center px-1 focus-visible:ring-cyan-500"
-              placeholder="—"
+              aria-invalid={outOfRange.length > 0 ? outOfRange.includes(speed) : wrongOrder}
+              aria-describedby="speed-warning"
+              className="font-semibold tabular-nums"
+              placeholder="–"
             />
-          </div>
+          </PlanField>
         ))}
       </div>
 
-      {/* Thrust + Packs + Anti Ice */}
-      <div className="grid grid-cols-3 gap-2">
-        <div className="space-y-1">
-          <div className={labelRow}>
-            <Label htmlFor="thrustSetting" className="text-[10px] font-mono text-cyan-400 uppercase tracking-widest">
-              Thrust
-            </Label>
-          </div>
-
-          <select
+      <div className="grid grid-cols-3 gap-x-2 gap-y-2.5">
+        <PlanField id="thrustSetting" label="Thrust">
+          <NativeSelect
             id="thrustSetting"
             name="thrustSetting"
             value={takeoff.thrustSetting}
             onChange={handleSelectChange}
-            className={SELECT_CLS}
           >
             <option value="toga">TOGA</option>
             <option value="flex">FLEX</option>
-          </select>
-        </div>
+          </NativeSelect>
+        </PlanField>
 
-        <div className="space-y-1">
-          <div className={labelRow}>
-            <Label htmlFor="packs" className="text-[10px] font-mono text-cyan-400 uppercase tracking-widest">
-              Packs
-            </Label>
-          </div>
-
-          <select id="packs" name="packs" value={takeoff.packs} onChange={handleSelectChange} className={SELECT_CLS}>
+        <PlanField id="packs" label="Packs">
+          <NativeSelect id="packs" name="packs" value={takeoff.packs} onChange={handleSelectChange}>
             <option value="on">ON</option>
             <option value="off">OFF</option>
             <option value="apu">APU TO PACK</option>
-          </select>
-        </div>
+          </NativeSelect>
+        </PlanField>
 
-        <div className="space-y-1">
-          <div className={labelRow}>
-            <Label htmlFor="antiIce" className="text-[10px] font-mono text-cyan-400 uppercase tracking-widest">
-              Anti Ice
-            </Label>
-
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Info className="w-3 h-3 text-slate-400 cursor-help" />
-                </TooltipTrigger>
-                <TooltipContent className="text-xs max-w-[200px]">
-                  Other than OFF will not set the flaps automatically on after start flow. You will need to order when
-                  close to runway.
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
-          </div>
-
-          <select
-            id="antiIce"
-            name="antiIce"
-            value={takeoff.antiIce}
-            onChange={handleSelectChange}
-            className={SELECT_CLS}
-          >
+        <PlanField
+          id="antiIce"
+          label="Anti ice"
+          hint="With ENG or ENG+WING, the After Start flow leaves the flaps up. Ask for them when close to the runway."
+        >
+          <NativeSelect id="antiIce" name="antiIce" value={takeoff.antiIce} onChange={handleSelectChange}>
             <option value="off">OFF</option>
             <option value="oneng">ENG</option>
             <option value="onengwing">ENG+WING</option>
-          </select>
-        </div>
+          </NativeSelect>
+        </PlanField>
 
-        <div className="space-y-1">
-          <div className={labelRow}>
-            <Label htmlFor="runway" className="text-[10px] font-mono text-cyan-400 uppercase tracking-widest">
-              Runway
-            </Label>
-
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Info className="w-3 h-3 text-slate-400 cursor-help" />
-                </TooltipTrigger>
-                <TooltipContent className="text-xs max-w-[200px]">
-                  Used for line up checklist takeoff runway item
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
-          </div>
-
+        <PlanField id="runway" label="Runway" hint="Used for the takeoff runway item of the Line Up checklist.">
           <Input
             type="text"
             id="runway"
             name="runway"
             maxLength={4}
             value={takeoff.runway ?? ""}
-            onChange={(e) => {
-              const val = e.target.value.toUpperCase().replace(/[^0-9LCR]/g, "")
-              handleChange("runway", val)
-            }}
-            className="h-8 bg-slate-900/50 border-slate-600 text-white text-xs font-mono text-center focus-visible:ring-cyan-500 uppercase"
+            onChange={(e) => handleChange("runway", e.target.value.toUpperCase().replace(/[^0-9LCR]/g, ""))}
+            className="font-semibold uppercase"
             placeholder="08L"
           />
-        </div>
+        </PlanField>
+
+        <p
+          id="speed-warning"
+          aria-live="polite"
+          className="col-span-2 flex h-8 items-center self-end text-[13px] leading-4 text-danger"
+        >
+          {getWarning()}
+        </p>
       </div>
 
-      <Button
-        onClick={() => getCurrentWindow().close()}
-        className="w-full h-8 bg-cyan-700 hover:bg-cyan-800 text-white font-semibold text-sm mt-3"
-      >
-        Ok
+      <Button onClick={() => getCurrentWindow().close()} className="mt-auto w-full">
+        OK
       </Button>
-    </div>
+    </main>
   )
 }

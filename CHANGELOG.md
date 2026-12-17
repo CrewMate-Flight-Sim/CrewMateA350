@@ -3,6 +3,15 @@
 ## [1.2.0] - Unreleased
 
 - Talking to ATC in another app could trigger the FO - a new Hold to Mute button in Settings mutes the mic while held, and can be the same button as your ATC talk key - @marxio09dio
+- Opening Settings with a specific microphone selected restarted the speech engine, so the FO missed anything said at that moment - it now keeps listening - @marxio09dio
+- The main window was hard to read at a glance - it now shows in a word whether the FO can hear you, the current flow or checklist item with its progress, and what you can say - @marxio09dio
+- A flow could end with steps that never took effect and say nothing - the main window now lists them and offers to run the flow again - @marxio09dio
+- The engine shutdown flows could be started in flight - the FO now refuses them until the aircraft is on the ground - @marxio09dio
+- Settings needed scrolling to reach Close - everything now fits, and a Manual button opens the user manual - @marxio09dio
+- Esc did nothing in Settings and the plan windows - it now closes them - @marxio09dio
+- Voice Sensitivity worked the opposite way its name suggests - it is now called Required confidence and behaves as before - @marxio09dio
+- The Takeoff Plan accepted speeds like 16 or a V1 above VR without a word - it now warns about them, and an empty speed stays empty instead of showing 0 - @marxio09dio
+- "Set go around altitude" dialed 0 when the missed approach altitude in the Landing Plan was empty - the FO now leaves the dial alone - @marxio09dio
 
 ## [1.1.2] - 2026-11-12
 

@@ -4,13 +4,10 @@ import { getCurrentWindow } from "@tauri-apps/api/window"
 import { useEffect, useRef, useState } from "react"
 
 import { ChecklistPanel } from "@/components/ChecklistPanel"
-import { ConnectionError } from "@/components/ConnectionError"
 import { FlowPanel } from "@/components/FlowPanel"
 import { Footer } from "@/components/Footer"
 import { IconToolbar } from "@/components/IconToolbar"
-import { SpeechEngineError } from "@/components/SpeechEngineError"
-import { TextBar } from "@/components/TextBar"
-import { VoiceGuide } from "@/components/VoiceGuide"
+import { StatusPanel } from "@/components/StatusPanel"
 import { useAutoFlows } from "@/hooks/useAutoFlows"
 import { useBaroSync } from "@/hooks/useBaroSync"
 import { useCallouts } from "@/hooks/useCallouts"
@@ -19,10 +16,7 @@ import { usePreflightTimer } from "@/hooks/usePreflightTimer"
 import { useSimConnection } from "@/hooks/useSimConnection"
 import { useSpeechCommands } from "@/hooks/useSpeechCommands"
 import { useVoiceHints } from "@/hooks/useVoiceHints"
-import { useFlowStore } from "@/store/flowStore"
-import { useFoPresenceStore } from "@/store/foPresenceStore"
 import { usePerformanceStore } from "@/store/performanceStore"
-import { usePreflightTimerStore } from "@/store/preflightTimerStore"
 import { useSettingsStore } from "@/store/settingsStore"
 import { useTelemetryStore } from "@/store/telemetryStore"
 
@@ -41,9 +35,6 @@ function App() {
   const [pttHeld, setPttHeld] = useState(false)
   const [holdMuted, setHoldMuted] = useState(false)
   const takeoffVr = usePerformanceStore((state) => state.takeoff.vr)
-
-  const { currentFlow, executionState } = useFlowStore()
-  const isRunning = executionState === "running"
 
   // Latest values for the hardware mic listeners, without re-subscribing on every change
   const voiceEnabledRef = useRef(voiceEnabled)
@@ -69,9 +60,6 @@ function App() {
       .show()
       .catch(() => {})
   }, [])
-
-  const currentEvent = usePreflightTimerStore((s) => s.currentEvent)
-  const foAway = useFoPresenceStore((s) => s.isActive)
 
   // Context-Aware Mute Engine: re-runs on voice toggles too, so voice turned on while disconnected stays muted
   useEffect(() => {
@@ -107,59 +95,32 @@ function App() {
   }, [setVoiceEnabled])
 
   return (
-    <div className="flex bg-black flex-col min-h-screen">
-      <main className="flex-1 text-white p-2 flex flex-col">
-        <div className="max-w-6xl mx-auto w-full flex-1 flex flex-col">
-          {speechEngineError ? (
-            <div className="flex-1 flex items-center justify-center">
-              <SpeechEngineError message={speechEngineError} />
-            </div>
-          ) : !connected ? (
-            <div className="flex-1 flex items-center justify-center">
-              <ConnectionError />
-            </div>
-          ) : (
-            <>
-              <IconToolbar
-                voiceEnabled={voiceEnabled}
-                voiceMode={voiceMode}
-                pttHeld={pttHeld}
-                holdMuted={holdMuted}
-                onToggleVoice={() => setVoiceEnabled(!voiceEnabled)}
-                voiceDisabled={false}
-              />
-              <TextBar
-                text={recognizedText}
-                isValidCommand={isValidCommand}
-                isUnrecognized={isUnrecognized}
-                speechKey={speechKey}
-              />
-              {currentEvent && (
-                <span className="text-xs text-cyan-300/80 font-mono animate-pulse truncate max-w-[140px]">
-                  {currentEvent}
-                </span>
-              )}
-              {foAway && <span className="text-xs text-amber-400/80 font-mono">FO outside</span>}
-
-              {/* Running Flow Indicator */}
-              {currentFlow && isRunning && (
-                <div className="flex items-center gap-2 py-1">
-                  <div className="w-1.5 h-1.5 bg-orange-400/60 rounded-full animate-pulse" />
-                  <span className="font-normal text-xs tracking-wide opacity-90 text-slate-400">
-                    Flow {currentFlow.name} running
-                  </span>
-                </div>
-              )}
-
-              <FlowPanel />
-              <ChecklistPanel />
-              <VoiceGuide phase={voiceHintPhase} />
-            </>
-          )}
-        </div>
-      </main>
-      <Footer />
-    </div>
+    <main className="flex h-screen flex-col gap-[7px] bg-background p-2.5 text-foreground">
+      <IconToolbar
+        connected={connected}
+        voiceAvailable={!speechEngineError}
+        voiceEnabled={voiceEnabled}
+        voiceMode={voiceMode}
+        pttHeld={pttHeld}
+        holdMuted={holdMuted}
+        onToggleVoice={() => setVoiceEnabled(!voiceEnabled)}
+      />
+      <StatusPanel
+        connected={connected}
+        voiceEnabled={voiceEnabled}
+        holdMuted={holdMuted}
+        speechEngineError={speechEngineError}
+        hintPhase={voiceHintPhase}
+      />
+      <FlowPanel disabled={!connected} />
+      <ChecklistPanel disabled={!connected} />
+      <Footer
+        text={recognizedText}
+        isValidCommand={isValidCommand}
+        isUnrecognized={isUnrecognized}
+        speechKey={speechKey}
+      />
+    </main>
   )
 }
 

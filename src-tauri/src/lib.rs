@@ -1,7 +1,7 @@
 mod windows;
 
 const CONFIG: crewmate_core::Config = crewmate_core::Config {
-    app_name: "Crewmate INI A350",
+    app_name: "CrewMate A350",
     log_file_stem: "crewmateinia350",
     modal_windows: &["takeoff", "landing", "settings"],
     setup: None,

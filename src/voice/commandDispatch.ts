@@ -463,7 +463,8 @@ export async function dispatchFoCommand(commandType: string, payload: Record<str
         (payload.mode as string) === "auto"
           ? usePerformanceStore.getState().landing?.missedAltitude
           : (payload.value as number | undefined)
-      if (altValue == null) return true
+      // An empty Landing Plan field is stored as 0
+      if (!altValue) return false
       setAltitudeDial(altValue)
       playSoundSequence(buildGoAroundAltSequence(altValue))
       return true

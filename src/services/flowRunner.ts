@@ -21,6 +21,7 @@ const STEP_VERIFY = { RETRIES: 5, DELAY: 300 }
 const DRIVE = { POLL_INTERVAL: 100, DEFAULT_TIMEOUT: 20000 }
 
 const BLOCKED_FLOWS = new Set(["shutdown_eng1", "shutdown_eng2"])
+const ENGINE_SHUTDOWN_FLOWS = new Set([...BLOCKED_FLOWS, "shutdown"])
 const FUZZY_EPS = 0.5
 
 // ---------------------------------------------------------------------------
@@ -218,10 +219,15 @@ class FlowRunner {
 
   private async checkPreconditions(flowId: string): Promise<string | null> {
     const settings = useSettingsStore.getState()
+    const { telemetry } = useTelemetryStore.getState()
+
+    if (telemetry && telemetry.onGround < 0.5 && ENGINE_SHUTDOWN_FLOWS.has(flowId)) {
+      return "The engines can't be shut down in flight."
+    }
 
     if (settings.postLandingShutdownEnabled && this.postLandingTimer.isActive && BLOCKED_FLOWS.has(flowId)) {
       await playSound("five_minutes_not_passed.ogg")
-      return `Cannot start ${flowId} flow - post-landing timer is still running`
+      return "The engines are still cooling down after landing."
     }
 
     return null
@@ -251,6 +257,9 @@ class FlowRunner {
     // Scenario 2 Check: Blocks flow & plays sound if timer is running
     const preconditionError = await this.checkPreconditions(flowId)
     if (preconditionError) {
+      // No current flow tells the status panel that this one never started
+      store.reset()
+      store.setError(preconditionError)
       return
     }
 

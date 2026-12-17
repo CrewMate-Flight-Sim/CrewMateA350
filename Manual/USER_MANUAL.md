@@ -35,15 +35,17 @@ CrewmateA350 supports two voice recognition modes, chosen with **Voice Mode** in
 | **Always listening** | The microphone is always listening. Speak naturally.                                                            |
 | **Push-to-talk**     | The FO only listens while you hold the **PTT button**. Keep holding until you finish the command, then release. |
 
-The mic button on the toolbar is the master switch in both modes. When it is off the FO hears nothing, even with PTT held. The icon shows what the FO can hear:
+The mic button on the toolbar is the master switch in both modes. When it is off the FO hears nothing, even with PTT held. It shows in a word what the FO can hear:
 
-| Toolbar mic            | Meaning                                            |
-| ---------------------- | -------------------------------------------------- |
-| Crossed out            | Off. The FO hears nothing.                         |
-| Red                    | Always listening. The FO hears everything.         |
-| Faded red              | Push-to-talk, ready. Hold the PTT button to speak. |
-| Green                  | Push-to-talk, PTT held. The FO is listening.       |
-| Crossed out, faded red | Hold to Mute held. The FO hears nothing.           |
+| Toolbar mic                    | Meaning                                                     |
+| ------------------------------ | ----------------------------------------------------------- |
+| **Listening** (green)          | Always listening. The FO hears everything.                  |
+| **Hold to talk** (green frame) | Push-to-talk, ready. Hold the PTT button to speak.          |
+| **Talking** (green)            | Push-to-talk, PTT held. The FO is listening.                |
+| **Muted** (red)                | Hold to Mute held. The FO hears nothing.                    |
+| **Mic off** (grey)             | Off. The FO hears nothing.                                  |
+| **Waiting** (grey)             | The aircraft is not loaded yet. The FO hears nothing.       |
+| **No voice** (red)             | Voice recognition is unavailable. The main window says why. |
 
 ### PTT, Mic On/Off and Hold to Mute Buttons
 
@@ -62,11 +64,11 @@ CrewMate does not take the key or button away from MSFS, so pick one that is not
 | Setting                                      | What it does                                                                                                                                       |
 | -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Copilot**                                  | Which voice the FO speaks with (Jenny, Aria, Guy, Christopher).                                                                                    |
-| **Ground Eng.**                              | The voice used by the ground engineer on the interphone.                                                                                           |
+| **Ground engineer**                          | The voice used by the ground engineer on the interphone.                                                                                           |
 | **Output Device**                            | Where the FO's audio is played. Useful if you keep the sim on one device and voices on another.                                                    |
 | **Input Device**                             | Which microphone the speech engine listens to.                                                                                                     |
 | **Sound Volume**                             | How loud the FO's audio is (0–200; above 100 amplifies).                                                                                           |
-| **Voice Sensitivity**                        | How confident the engine must be before accepting a command (50–100). Lower is more tolerant and may accept the wrong command; higher is stricter. |
+| **Required confidence**                      | How confident the engine must be before accepting a command (50–100). Lower is more tolerant and may accept the wrong command; higher is stricter. |
 | **Voice Mode**                               | **Always listening** or **Push-to-talk**. See [Voice Modes](#voice-modes).                                                                         |
 | **PTT Button**                               | The key or button held to talk in Push-to-talk mode.                                                                                               |
 | **Mic On/Off**                               | A key or button that switches the mic on and off, like the toolbar mic.                                                                            |
@@ -291,11 +293,11 @@ The FO will confirm speed limits before moving flaps while airborne.
 
 ### Missed Approach Altitude
 
-| Say                                                       | What happens                                                    |
-| --------------------------------------------------------- | --------------------------------------------------------------- |
-| "Set go around altitude" / "Set missed approach altitude" | Uses the missed approach altitude from the Landing Plan window. |
-| "Set go around altitude \_\_\_ feet"                      | Sets an explicit altitude in feet.                              |
-| "Set go around altitude flight level \_\_\_"              | Sets an explicit flight level.                                  |
+| Say                                                       | What happens                                                                                                  |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| "Set go around altitude" / "Set missed approach altitude" | Uses the missed approach altitude from the Landing Plan window. If it is empty, the FO leaves the dial alone. |
+| "Set go around altitude \_\_\_ feet"                      | Sets an explicit altitude in feet.                                                                            |
+| "Set go around altitude flight level \_\_\_"              | Sets an explicit flight level.                                                                                |
 
 The FO reads the altitude back — "go around altitude, four thousand, feet set".
 
@@ -504,8 +506,8 @@ Run silently — the FO checks spoilers armed, flaps and gear down, and calls ou
 **The FO isn't hearing me**
 
 - Check that your microphone is selected and working.
-- Adjust the **Voice Sensitivity** setting.
-- In Push-to-talk mode, check that a **PTT Button** is set and that the toolbar mic turns green while you hold it.
+- Lower **Required confidence** in Settings.
+- In Push-to-talk mode, check that a **PTT Button** is set and that the toolbar mic changes from **Hold to talk** to **Talking** while you hold it.
 
 **My PTT, Mic On/Off or Hold to Mute key does nothing while MSFS has focus**
 

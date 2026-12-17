@@ -24,10 +24,10 @@ const parseErrorMessage = (error: unknown): string => {
 }
 
 const STATUS_COLOUR: Record<StatusKind, string> = {
-  idle: "text-slate-400",
-  info: "text-blue-400",
-  success: "text-green-400",
-  error: "text-red-400"
+  idle: "",
+  info: "text-foreground",
+  success: "text-success-text",
+  error: "text-danger"
 }
 
 export function UpdateChecker() {
@@ -95,29 +95,29 @@ export function UpdateChecker() {
   }
 
   return (
-    <div className="flex items-center gap-2 text-xs text-slate-400">
+    <div className="flex min-w-0 items-center gap-1.5">
       <TooltipProvider>
         <Tooltip>
           <TooltipTrigger asChild>
             {updateInfo ? (
               <Button
                 aria-label="Install update"
-                size="icon"
+                variant="ghost"
                 onClick={handleInstall}
                 disabled={installing}
-                className="h-6 w-6 text-slate-400 hover:text-slate-200"
+                className="size-6 shrink-0 p-0"
               >
-                <Download className={cn("w-4 h-4", installing && "animate-bounce")} />
+                <Download className={cn("w-4 h-4", installing && "animate-pulse motion-reduce:animate-none")} />
               </Button>
             ) : (
               <Button
                 aria-label="Check for updates"
-                size="icon"
+                variant="ghost"
                 onClick={handleCheck}
                 disabled={checking || installing}
-                className="h-6 w-6 text-slate-400 hover:text-slate-200"
+                className="size-6 shrink-0 p-0"
               >
-                <RefreshCcw className={cn("w-4 h-4", checking && "animate-spin")} />
+                <RefreshCcw className={cn("w-4 h-4", checking && "animate-spin motion-reduce:animate-none")} />
               </Button>
             )}
           </TooltipTrigger>
@@ -126,7 +126,11 @@ export function UpdateChecker() {
       </TooltipProvider>
 
       {status.message && (
-        <span aria-live="polite" className={cn("truncate max-w-[140px] transition-colors", STATUS_COLOUR[status.kind])}>
+        <span
+          aria-live="polite"
+          title={status.message}
+          className={cn("truncate max-w-[140px] transition-colors", STATUS_COLOUR[status.kind])}
+        >
           {status.message}
         </span>
       )}

@@ -1,40 +1,39 @@
 import { useEffect, useState } from "react"
 
-const CLEAR_DELAY_MS = 3000
+import { cn } from "@/lib/utils"
 
-interface TextBarProps {
+const FRESH_MS = 3000
+
+export interface TextBarProps {
   text: string | null
   isValidCommand: boolean
-  isUnrecognized?: boolean
-  speechKey?: number
+  isUnrecognized: boolean
+  speechKey: number
 }
 
 export function TextBar({ text, isValidCommand, isUnrecognized, speechKey }: TextBarProps) {
-  const [visible, setVisible] = useState(false)
+  const [fresh, setFresh] = useState(false)
 
+  // The last phrase stays readable; only its color goes back to neutral
   useEffect(() => {
-    if (!text) {
-      setVisible(false)
-      return
-    }
-
-    setVisible(true)
-    const timer = setTimeout(() => setVisible(false), CLEAR_DELAY_MS)
+    if (!text) return
+    setFresh(true)
+    const timer = setTimeout(() => setFresh(false), FRESH_MS)
     return () => clearTimeout(timer)
   }, [speechKey, text])
 
   return (
-    <div className="mt-2 flex items-center gap-1.5 font-mono tracking-wide">
-      <span className="text-cyan-400 text-xs">Voice:</span>
-      {visible && text && (
-        <span
-          className={`text-sm font-medium transition-colors duration-200 ${
-            isValidCommand ? "text-green-400" : isUnrecognized ? "text-amber-400" : "text-neutral-400"
-          }`}
-        >
-          {text}
-        </span>
+    <p
+      aria-live="polite"
+      title={text ?? undefined}
+      className={cn(
+        "min-w-0 flex-1 truncate transition-colors duration-200",
+        fresh && "text-foreground",
+        fresh && isValidCommand && "text-success-text",
+        fresh && isUnrecognized && "text-danger"
       )}
-    </div>
+    >
+      {text ? `${isUnrecognized ? "Not understood:" : "Heard"} “${text}”` : "Nothing heard yet"}
+    </p>
   )
 }

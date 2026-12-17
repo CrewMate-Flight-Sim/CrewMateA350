@@ -1,5 +1,6 @@
 import { invoke } from "@tauri-apps/api/core"
 import { emit, listen } from "@tauri-apps/api/event"
+import { getCurrentWindow } from "@tauri-apps/api/window"
 import { create } from "zustand"
 import { persist } from "zustand/middleware"
 
@@ -202,10 +203,12 @@ export const useSettingsStore = create<SettingsStore>()(
             console.error("[SettingsStore] Failed to restore confidence threshold:", err)
           })
         }
-        if (state && state.outputDevice) {
+        // Every window loads this store, and setting the input device restarts the speech engine
+        const isMainWindow = getCurrentWindow().label === "main"
+        if (isMainWindow && state?.outputDevice) {
           invoke("set_output_device", { device: state.outputDevice }).catch(() => {})
         }
-        if (state && state.inputDevice) {
+        if (isMainWindow && state?.inputDevice) {
           invoke("set_input_device", { device: state.inputDevice }).catch(() => {})
         }
         if (state) {

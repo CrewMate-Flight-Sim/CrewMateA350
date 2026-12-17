@@ -1,18 +1,29 @@
 import { invoke } from "@tauri-apps/api/core"
 import { listen } from "@tauri-apps/api/event"
 import { getCurrentWindow } from "@tauri-apps/api/window"
-import { FolderOpen, Volume2, Option, Mic, X } from "lucide-react"
-import { useEffect, useState } from "react"
+import { BookOpen, FolderOpen, X } from "lucide-react"
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 
+import { InfoHint } from "@/components/InfoHint"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Slider } from "@/components/ui/slider"
+import { useCloseOnEscape } from "@/hooks/useCloseOnEscape"
+import { cn } from "@/lib/utils"
 import { useSettingsStore } from "@/store/settingsStore"
 import type { InputBinding, VoiceMode } from "@/types/input"
 
 type BindingTarget = "ptt" | "toggle" | "holdMute"
+
+const MANUAL_URL = "https://github.com/CrewMate-Flight-Sim/CrewMateA350/blob/main/Manual/USER_MANUAL.md"
+
+const openManual = () => {
+  invoke("plugin:opener|open_url", { url: MANUAL_URL }).catch((error) =>
+    console.error("[SettingsWindow] Failed to open the manual:", error)
+  )
+}
 
 export function SettingsWindow() {
   const [availableSoundPacks, setAvailableSoundPacks] = useState<string[]>([])
@@ -59,6 +70,9 @@ export function SettingsWindow() {
   const setHoldMuteBinding = useSettingsStore((s) => s.setHoldMuteBinding)
 
   const [capturing, setCapturing] = useState<BindingTarget | null>(null)
+  const captureActiveRef = useRef(false)
+
+  useCloseOnEscape(useCallback(() => !captureActiveRef.current, []))
 
   useEffect(() => {
     const fetchSoundPacks = async () => {
@@ -131,6 +145,7 @@ export function SettingsWindow() {
   useEffect(() => {
     if (!capturing) return
     let active = true
+    captureActiveRef.current = true
     const unlisten = Promise.all([
       listen<InputBinding>("input_captured", (event) => {
         if (capturing === "ptt") setPttBinding(event.payload)
@@ -146,150 +161,79 @@ export function SettingsWindow() {
     })
     return () => {
       active = false
+      // The Esc that cancels a capture can arrive just after it, and must not close the window
+      setTimeout(() => (captureActiveRef.current = false), 300)
       invoke("cancel_input_capture").catch(() => {})
       unlisten.then((fns) => fns.forEach((f) => f()))
     }
   }, [capturing, setPttBinding, setMicToggleBinding, setHoldMuteBinding])
 
+  const toPackOptions = (packs: string[]) => packs.map((p) => ({ value: p, label: p.replace(/^GE_/, "") }))
+
   return (
-    <div className="min-h-screen bg-black text-white p-4">
-      <div className="space-y-4">
-        <SectionHeader icon={<Volume2 className="h-3 w-3 text-cyan-400 shrink-0" />} label="Audio" />
-
-        <div className="grid grid-cols-[110px_1fr] items-center gap-3">
-          <Label htmlFor="soundPack" className="text-sm text-slate-300">
-            Copilot
-          </Label>
-          <Select value={soundPack} onValueChange={setSoundPack}>
-            <SelectTrigger
-              id="soundPack"
-              className="bg-slate-900/50 border-slate-600 text-white text-sm focus:ring-cyan-500 w-56 truncate"
-            >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent className="bg-slate-900 border-slate-600 text-white max-w-[20rem]">
-              {availableSoundPacks
-                .filter((p) => !p.startsWith("GE_"))
-                .map((pack) => (
-                  <SelectItem key={pack} value={pack} className="truncate">
-                    {pack}
-                  </SelectItem>
-                ))}
-            </SelectContent>
-          </Select>
-        </div>
-
-        <div className="grid grid-cols-[110px_1fr] items-center gap-3">
-          <Label htmlFor="geSoundPack" className="text-sm text-slate-300">
-            Ground Eng.
-          </Label>
-          <Select value={geSoundPack} onValueChange={setGeSoundPack}>
-            <SelectTrigger
-              id="geSoundPack"
-              className="bg-slate-900/50 border-slate-600 text-white text-sm focus:ring-cyan-500 w-56 truncate"
-            >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent className="bg-slate-900 border-slate-600 text-white max-w-[20rem]">
-              {availableSoundPacks
-                .filter((p) => p.startsWith("GE_"))
-                .map((pack) => (
-                  <SelectItem key={pack} value={pack} className="truncate">
-                    {pack.replace(/^GE_/, "")}
-                  </SelectItem>
-                ))}
-            </SelectContent>
-          </Select>
-        </div>
-
-        <div className="grid grid-cols-[110px_1fr] items-center gap-3">
-          <Label htmlFor="outputDevice" className="text-sm text-slate-300">
-            Output Device
-          </Label>
-          <Select
-            value={outputDevice ?? "default"}
-            onValueChange={(v) => {
-              setOutputDevice(v === "default" ? null : v)
-              invoke("set_output_device", { device: v === "default" ? null : v }).catch(() => {})
-            }}
-          >
-            <SelectTrigger
-              id="outputDevice"
-              className="bg-slate-900/50 border-slate-600 text-white text-sm focus:ring-cyan-500 w-56 truncate"
-            >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent className="bg-slate-900 border-slate-600 text-white max-w-[20rem]">
-              {availableOutputDevices.map((d) => (
-                <SelectItem key={d.index} value={d.index} className="truncate">
-                  {d.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-
-        <div className="grid grid-cols-[110px_1fr] items-center gap-3">
-          <Label htmlFor="inputDevice" className="flex items-center gap-1 text-sm text-slate-300">
-            Input Device
-          </Label>
-          <Select
-            value={inputDevice ?? "default"}
-            onValueChange={(v) => {
-              const device = v === "default" ? null : v
-              setInputDevice(device)
-              invoke("set_input_device", { device }).catch(() => {})
-            }}
-          >
-            <SelectTrigger
-              id="inputDevice"
-              className="bg-slate-900/50 border-slate-600 text-white text-sm focus:ring-cyan-500 w-56 truncate"
-            >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent className="bg-slate-900 border-slate-600 text-white max-w-[20rem]">
-              <SelectItem value="default" className="truncate">
-                Default
-              </SelectItem>
-              {availableInputDevices.map((d) => (
-                <SelectItem key={d.index} value={d.name} className="truncate">
-                  {d.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-
-        <SliderRow label="Sound Volume" value={soundVolume} onChange={setSoundVolume} min={0} max={200} step={1} />
+    <main className="flex min-h-screen flex-col gap-3.5 bg-background p-4 text-foreground">
+      <Section title="Audio">
+        <SelectRow
+          id="soundPack"
+          label="Copilot"
+          value={soundPack}
+          onChange={setSoundPack}
+          options={toPackOptions(availableSoundPacks.filter((p) => !p.startsWith("GE_")))}
+        />
+        <SelectRow
+          id="geSoundPack"
+          label="Ground engineer"
+          value={geSoundPack}
+          onChange={setGeSoundPack}
+          options={toPackOptions(availableSoundPacks.filter((p) => p.startsWith("GE_")))}
+        />
+        <SelectRow
+          id="outputDevice"
+          label="Output Device"
+          value={outputDevice ?? "default"}
+          onChange={(v) => {
+            const device = v === "default" ? null : v
+            setOutputDevice(device)
+            invoke("set_output_device", { device }).catch(() => {})
+          }}
+          options={availableOutputDevices.map((d) => ({ value: d.index, label: d.name }))}
+        />
+        <SelectRow
+          id="inputDevice"
+          label="Input Device"
+          value={inputDevice ?? "default"}
+          onChange={(v) => {
+            const device = v === "default" ? null : v
+            setInputDevice(device)
+            invoke("set_input_device", { device }).catch(() => {})
+          }}
+          options={[
+            { value: "default", label: "Default" },
+            ...availableInputDevices.map((d) => ({ value: d.name, label: d.name }))
+          ]}
+        />
+        <SliderRow label="Sound Volume" value={soundVolume} onChange={setSoundVolume} min={0} max={200} />
         <SliderRow
-          label="Voice Sensitivity"
+          label="Required confidence"
           value={confidenceThreshold}
           onChange={setConfidenceThreshold}
           min={50}
           max={100}
-          step={1}
+          hint="How sure the FO must be before acting on a command. Lower it if commands are missed, raise it if wrong ones are accepted."
         />
+      </Section>
 
-        <SectionHeader icon={<Mic className="h-3 w-3 text-cyan-400 shrink-0" />} label="Microphone" />
-
-        <div className="grid grid-cols-[110px_1fr] items-center gap-3">
-          <Label htmlFor="voiceMode" className="text-sm text-slate-300">
-            Voice Mode
-          </Label>
-          <Select value={voiceMode} onValueChange={(v) => setVoiceMode(v as VoiceMode)}>
-            <SelectTrigger
-              id="voiceMode"
-              className="bg-slate-900/50 border-slate-600 text-white text-sm focus:ring-cyan-500 w-56 truncate"
-            >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent className="bg-slate-900 border-slate-600 text-white max-w-[20rem]">
-              <SelectItem value="continuous">Always listening</SelectItem>
-              <SelectItem value="ptt">Push-to-talk</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-
+      <Section title="Microphone">
+        <SelectRow
+          id="voiceMode"
+          label="Voice Mode"
+          value={voiceMode}
+          onChange={(v) => setVoiceMode(v as VoiceMode)}
+          options={[
+            { value: "continuous", label: "Always listening" },
+            { value: "ptt", label: "Push-to-talk" }
+          ]}
+        />
         <BindingRow
           label="PTT Button"
           binding={pttBinding}
@@ -318,93 +262,130 @@ export function SettingsWindow() {
           onClear={() => setHoldMuteBinding(null)}
         />
         {voiceMode === "ptt" && !pttBinding && (
-          <p className="text-xs text-slate-400">Push-to-talk needs a PTT button, or the FO hears nothing.</p>
+          <p className="text-[13px] leading-4 text-danger">Set a PTT button, or the FO hears nothing.</p>
         )}
+      </Section>
 
-        <SectionHeader icon={<Option className="h-3 w-3 text-cyan-400 shrink-0" />} label="Options" />
+      <Section title="Options">
+        <CheckboxRow
+          id="holdOnIncorrect"
+          label="Hold checklist on incorrect item"
+          checked={holdOnIncorrect}
+          onChange={setHoldOnIncorrect}
+        />
+        <CheckboxRow
+          id="lightsControlMode"
+          label="Auto Ground lights control"
+          checked={lightsControlMode === "virtual"}
+          onChange={(checked) => setLightsControlMode(checked ? "virtual" : "user")}
+        />
+        <CheckboxRow
+          id="postLandingShutdownEnabled"
+          label="5 minutes cool down (for engine shutoff)"
+          checked={postLandingShutdownEnabled}
+          onChange={setPostLandingShutdownEnabled}
+        />
+        <CheckboxRow
+          id="deviationCallsEnabled"
+          label="Approach deviation calls"
+          checked={deviationCallsEnabled}
+          onChange={setDeviationCallsEnabled}
+        />
+      </Section>
 
-        <div className="grid grid-cols-[1fr_auto] items-center gap-3">
-          <Label htmlFor="holdOnIncorrect" className="text-sm text-slate-300 cursor-pointer">
-            Hold checklist on incorrect item
-          </Label>
-          <Checkbox
-            id="holdOnIncorrect"
-            checked={holdOnIncorrect}
-            onCheckedChange={(checked) => setHoldOnIncorrect(checked === true)}
-          />
-        </div>
-
-        <div className="grid grid-cols-[1fr_auto] items-center gap-3">
-          <Label htmlFor="lightsControlMode" className="text-sm text-slate-300 cursor-pointer">
-            Auto Ground lights control
-          </Label>
-          <Checkbox
-            id="lightsControlMode"
-            checked={lightsControlMode === "virtual"}
-            onCheckedChange={(checked) => setLightsControlMode(checked ? "virtual" : "user")}
-          />
-        </div>
-
-        <div className="grid grid-cols-[1fr_auto] items-center gap-3">
-          <Label htmlFor="postLandingShutdownEnabled" className="text-sm text-slate-300 cursor-pointer">
-            5 minutes cool down (for engine shutoff)
-          </Label>
-          <Checkbox
-            id="postLandingShutdownEnabled"
-            checked={postLandingShutdownEnabled}
-            onCheckedChange={(checked) => setPostLandingShutdownEnabled(checked === true)}
-          />
-        </div>
-
-        <div className="grid grid-cols-[1fr_auto] items-center gap-3">
-          <Label htmlFor="deviationCallsEnabled" className="text-sm text-slate-300 cursor-pointer">
-            Approach deviation calls
-          </Label>
-          <Checkbox
-            id="deviationCallsEnabled"
-            checked={deviationCallsEnabled}
-            onCheckedChange={(checked) => setDeviationCallsEnabled(checked === true)}
-          />
-        </div>
-
-        <Button
-          onClick={() => invoke("open_app_data_folder")}
-          className="w-full bg-slate-800 border border-slate-500 text-white hover:bg-slate-700 font-semibold py-2"
-        >
-          <FolderOpen className="h-4 w-4 mr-2" />
-          Open App Data Folder
+      <div className="mt-auto flex gap-2">
+        <Button variant="secondary" onClick={() => invoke("open_app_data_folder")} className="px-3">
+          <FolderOpen />
+          App data
         </Button>
-
-        <Button
-          onClick={() => getCurrentWindow().close()}
-          className="w-full bg-cyan-700 hover:bg-cyan-800 text-white font-semibold py-2"
-        >
+        <Button variant="secondary" onClick={openManual} className="px-3">
+          <BookOpen />
+          Manual
+        </Button>
+        <Button onClick={() => getCurrentWindow().close()} className="flex-1">
           Close
         </Button>
       </div>
-    </div>
+    </main>
   )
 }
 
-function SectionHeader({ icon, label }: { icon: React.ReactNode; label: string }) {
+function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="flex items-center gap-2 pt-1">
-      {icon}
-      <span className="text-[10px] font-mono text-cyan-400 uppercase tracking-widest">{label}</span>
-      <div className="flex-1 h-px bg-slate-700/60" />
+    <section>
+      <h2 className="mb-2 text-sm font-semibold">{title}</h2>
+      <div className="flex flex-col gap-1.5">{children}</div>
+    </section>
+  )
+}
+
+type RowProps = {
+  label: string
+  htmlFor?: string
+  hint?: string
+  children: ReactNode
+}
+
+function Row({ label, htmlFor, hint, children }: RowProps) {
+  return (
+    <div className="flex h-8 items-center gap-2">
+      <div className="flex w-[154px] shrink-0 items-center gap-0.5">
+        <Label htmlFor={htmlFor} className="font-normal text-muted-foreground">
+          {label}
+        </Label>
+        {hint && <InfoHint label={label} text={hint} />}
+      </div>
+      {children}
     </div>
   )
 }
 
-function BindingRow({
-  label,
-  binding,
-  capturing,
-  disabled,
-  onSet,
-  onCancel,
-  onClear
-}: {
+type SelectRowProps = {
+  id: string
+  label: string
+  value: string
+  onChange: (value: string) => void
+  options: { value: string; label: string }[]
+}
+
+function SelectRow({ id, label, value, onChange, options }: SelectRowProps) {
+  return (
+    <Row label={label} htmlFor={id}>
+      <Select value={value} onValueChange={onChange}>
+        <SelectTrigger id={id}>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent className="max-w-[20rem]">
+          {options.map((o) => (
+            <SelectItem key={o.value} value={o.value}>
+              {o.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </Row>
+  )
+}
+
+type CheckboxRowProps = {
+  id: string
+  label: string
+  checked: boolean
+  onChange: (checked: boolean) => void
+}
+
+function CheckboxRow({ id, label, checked, onChange }: CheckboxRowProps) {
+  return (
+    <div className="flex h-6 items-center justify-between">
+      <Label htmlFor={id} className="flex-1 cursor-pointer py-1 font-normal text-muted-foreground">
+        {label}
+      </Label>
+      <Checkbox id={id} checked={checked} onCheckedChange={(c) => onChange(c === true)} />
+    </div>
+  )
+}
+
+type BindingRowProps = {
   label: string
   binding: InputBinding | null
   capturing: boolean
@@ -412,69 +393,65 @@ function BindingRow({
   onSet: () => void
   onCancel: () => void
   onClear: () => void
-}) {
+}
+
+function BindingRow({ label, binding, capturing, disabled, onSet, onCancel, onClear }: BindingRowProps) {
   return (
-    <div className="grid grid-cols-[110px_1fr] items-center gap-3">
-      <Label className="text-sm text-slate-300">{label}</Label>
-      <div className="flex items-center gap-2 w-56">
-        <span
-          className={`flex-1 truncate text-xs font-mono ${capturing ? "text-amber-300 animate-pulse" : binding ? "text-cyan-400" : "text-slate-500"}`}
-          title={binding?.label}
-        >
-          {capturing ? "Press a key or button…" : (binding?.label ?? "Not set")}
-        </span>
+    <Row label={label}>
+      <span
+        aria-live="polite"
+        title={binding?.label}
+        className={cn("min-w-0 flex-1 truncate text-sm", !binding && !capturing && "text-muted-foreground")}
+      >
+        {capturing ? "Press a button…" : (binding?.label ?? "Not set")}
+      </span>
+      {binding && !capturing && (
         <Button
-          onClick={capturing ? onCancel : onSet}
+          variant="ghost"
+          onClick={onClear}
           disabled={disabled}
-          className="h-7 px-2 text-xs bg-slate-800 border border-slate-500 text-white hover:bg-slate-700"
+          aria-label={`Clear ${label}`}
+          title="Clear"
+          className="size-7 p-0"
         >
-          {capturing ? "Cancel" : "Set"}
+          <X />
         </Button>
-        {binding && !capturing && (
-          <Button
-            onClick={onClear}
-            disabled={disabled}
-            title="Clear"
-            className="h-7 w-7 p-0 bg-transparent border border-slate-600 text-slate-300 hover:bg-slate-700"
-          >
-            <X className="h-3 w-3" />
-          </Button>
-        )}
-      </div>
-    </div>
+      )}
+      <Button
+        variant={capturing ? "default" : "secondary"}
+        onClick={capturing ? onCancel : onSet}
+        disabled={disabled}
+        aria-label={capturing ? "Cancel" : `Set ${label}`}
+        className="h-7 px-3 text-[13px]"
+      >
+        {capturing ? "Cancel" : "Set"}
+      </Button>
+    </Row>
   )
 }
 
-function SliderRow({
-  label,
-  value,
-  onChange,
-  min,
-  max,
-  step
-}: {
+type SliderRowProps = {
   label: string
   value: number
-  onChange: (v: number) => void
+  onChange: (value: number) => void
   min: number
   max: number
-  step: number
-}) {
+  hint?: string
+}
+
+function SliderRow({ label, value, onChange, min, max, hint }: SliderRowProps) {
   return (
-    <div className="grid grid-cols-[120px_1fr] items-center gap-3">
-      <Label className="text-sm text-slate-300">{label}</Label>
-      <div className="flex items-center gap-3">
-        <Slider
-          aria-label={label}
-          className="flex-1"
-          value={[value]}
-          onValueChange={(v) => onChange(v[0])}
-          min={min}
-          max={max}
-          step={step}
-        />
-        <span className="w-12 text-right text-xs text-cyan-400 font-mono">{value}%</span>
-      </div>
-    </div>
+    <Row label={label} hint={hint}>
+      <Slider
+        aria-label={label}
+        className="flex-1"
+        value={[value]}
+        onValueChange={(v) => onChange(v[0])}
+        min={min}
+        max={max}
+        step={1}
+      />
+      <span className="w-11 shrink-0 text-right text-sm tabular-nums">{value}%</span>
+    </Row>
   )
 }

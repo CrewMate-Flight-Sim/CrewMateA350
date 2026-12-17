@@ -12,8 +12,8 @@ export default [
       "src-tauri",
       "eslint.config.js",
       "tailwind.config.js",
-      ".github",
-      "actions-runner"
+      "actions-runner",
+      ".*/"
     ]
   },
 
