@@ -16,7 +16,7 @@ const CRUISE_VS_LIMIT = 300
 // Approach checklist is due from here on the way down
 const APPROACH_PREP_ALT = 18000
 
-function num(t: Telemetry | null, key: string): number | null {
+function num(t: Telemetry | null, key: keyof Telemetry): number | null {
   if (!t) return null
   const v = t[key]
   return typeof v === "number" ? v : null
@@ -36,7 +36,7 @@ function enginesOff(t: Telemetry | null): boolean {
 }
 
 function enginesWith(t: Telemetry, state: "running" | "off"): number[] {
-  return [1, 2].filter((n) => (num(t, `mixture${n}`) ?? 0) >= 0.5 === (state === "running"))
+  return ([1, 2] as const).filter((n) => (num(t, `mixture${n}`) ?? 0) >= 0.5 === (state === "running"))
 }
 
 type ResolveVoiceHintsArgs = {
