@@ -47,7 +47,7 @@
     {
       "label": "FO LS",
       "read": "(L:INI_LS_FO)",
-      "on": "{landing_ls_on}",
+      "on": "{landing_ls_cmd}",
       "expect": "{landing_ls_expect}"
     }
   ]
