@@ -414,7 +414,7 @@ function BindingRow({ label, binding, capturing, disabled, onSet, onCancel, onCl
         </Button>
       )}
       <Button
-        variant={capturing ? "default" : "secondary"}
+        variant={capturing ? "active" : "secondary"}
         onClick={capturing ? onCancel : onSet}
         disabled={disabled}
         aria-label={capturing ? "Cancel" : `Set ${label}`}

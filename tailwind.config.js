@@ -46,6 +46,7 @@ export default {
           text: "hsl(var(--success-text))"
         },
         danger: "hsl(var(--danger-text))",
+        caution: "hsl(var(--caution))",
         progress: "hsl(var(--progress))",
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",

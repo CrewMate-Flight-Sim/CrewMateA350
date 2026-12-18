@@ -38,7 +38,11 @@ const MIC_STATES: Record<MicState, { word: string; hint: string; className: stri
     className: "border-success-text bg-transparent text-success-text hover:bg-success/20"
   },
   talking: { word: "Talking", hint: "Turn the mic off", className: MIC_HEARD },
-  muted: { word: "Muted", hint: "Release Hold to mute to be heard again", className: MIC_ATTENTION },
+  muted: {
+    word: "Muted",
+    hint: "Release Hold to mute to be heard again",
+    className: "border-caution bg-transparent text-caution hover:bg-caution/20"
+  },
   waiting: { word: "Waiting", hint: "The FO hears you once the aircraft is loaded", className: MIC_QUIET },
   unavailable: { word: "No voice", hint: "Voice recognition is unavailable", className: MIC_ATTENTION }
 }
@@ -129,7 +133,7 @@ export function IconToolbar({
         <ToolButton
           label={alwaysOnTop ? "Stop keeping on top" : "Keep on top"}
           onClick={handleToggleAlwaysOnTop}
-          variant={alwaysOnTop ? "default" : "secondary"}
+          variant={alwaysOnTop ? "active" : "secondary"}
         >
           <Pin className={cn(alwaysOnTop && "fill-current")} />
         </ToolButton>
@@ -137,7 +141,7 @@ export function IconToolbar({
           label={getTimerLabel()}
           onClick={timerBlocked ? undefined : timerRunning ? skipMinute : startTimer}
           aria-disabled={timerBlocked}
-          variant={timerRunning ? "default" : "secondary"}
+          variant={timerRunning ? "active" : "secondary"}
           className={cn(timerBlocked && "cursor-default", timerBlocked && !timerRunning && "opacity-50")}
         >
           {timerRunning ? <span className="text-xs font-semibold tabular-nums">{minutesLeft}m</span> : <Clock />}

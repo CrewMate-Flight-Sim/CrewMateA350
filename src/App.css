@@ -38,7 +38,7 @@
     --card-foreground: 218 31% 93%;
     --popover: 218 22% 18%;
     --popover-foreground: 218 31% 93%;
-    --primary: 221 83% 53%;
+    --primary: 213 20% 44%;
     --primary-foreground: 0 0% 100%;
     --secondary: 219 22% 18%;
     --secondary-foreground: 218 31% 93%;
@@ -52,9 +52,10 @@
     --success-foreground: 0 0% 100%;
     --success-text: 148 50% 60%;
     --danger-text: 0 90% 76%;
-    --progress: 218 100% 65%;
+    --caution: 38 95% 55%;
+    --progress: 188 85% 55%;
     --border: 219 21% 26%;
     --input: 219 16% 46%;
-    --ring: 218 100% 72%;
+    --ring: 188 90% 62%;
   }
 }

@@ -34,7 +34,7 @@ export function RunRow({ label, value, running, disabled, onChange, onRun, onSto
         {children}
       </NativeSelect>
       <Button
-        variant={running ? "default" : "secondary"}
+        variant={running ? "active" : "secondary"}
         onClick={running ? onStop : onRun}
         disabled={disabled && !running}
         aria-label={actionLabel}

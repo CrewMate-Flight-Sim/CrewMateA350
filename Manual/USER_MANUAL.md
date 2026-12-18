@@ -42,7 +42,7 @@ The mic button on the toolbar is the master switch in both modes. When it is off
 | **Listening** (green)          | Always listening. The FO hears everything.                  |
 | **Hold to talk** (green frame) | Push-to-talk, ready. Hold the PTT button to speak.          |
 | **Talking** (green)            | Push-to-talk, PTT held. The FO is listening.                |
-| **Muted** (red)                | Hold to mute held. The FO hears nothing.                    |
+| **Muted** (amber frame)        | Hold to mute held. The FO hears nothing.                    |
 | **Mic off** (grey)             | Off. The FO hears nothing.                                  |
 | **Waiting** (grey)             | The aircraft is not loaded yet. The FO hears nothing.       |
 | **No voice** (red)             | Voice recognition is unavailable. The main window says why. |
