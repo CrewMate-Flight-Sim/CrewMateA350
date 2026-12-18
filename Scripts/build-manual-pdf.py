@@ -53,7 +53,11 @@ def data_uri(path: Path) -> str:
             from PIL import Image
 
             buf = io.BytesIO()
-            Image.open(path).convert("RGB").quantize(colors=256).save(buf, "PNG", optimize=True)
+            image = Image.open(path).convert("RGBA")
+            # Transparent areas turn black without the white page behind them
+            page = Image.new("RGBA", image.size, "white")
+            page.alpha_composite(image)
+            page.convert("RGB").quantize(colors=256).save(buf, "PNG", optimize=True)
             if buf.tell() < len(raw):
                 raw = buf.getvalue()
         except Exception:

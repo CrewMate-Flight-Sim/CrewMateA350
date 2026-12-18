@@ -4,9 +4,7 @@
 
 ---
 
-<div style="text-align: center;">
-  <img src="../crewmate.png" alt="Crewmate avatar" width="800">
-</div>
+![CrewMate](../src-tauri/icons/128x128.png)
 
 ## Table of Contents
 
