@@ -16,6 +16,12 @@
 - The preflight countdown could not be stopped - it now has a Stop button - @marxio09dio
 - "You can say" showed phrases like "flaps X" - it now shows the next flap setting and the engine number - @marxio09dio
 - Keep on top was forgotten when CrewMate closed - it is now remembered - @marxio09dio
+- Added support for the iniBuilds A350 V2, which is now the only supported version - @marxio09dio
+- Checklists now follow the A350 V2 electronic checklists, with Signs checked in Cockpit Preparation, Taxi and Landing - @marxio09dio
+- Takeoff flaps now follow the takeoff performance calculated on the A350 V2 tablet - @marxio09dio
+- The shutdown flow now uses the A350 V2 fuel pump switches - @marxio09dio
+- The oxygen mask test in Cockpit Preparation now works with the A350 V2 mask box - @marxio09dio
+- TCAS setting in the flows is adapted to the A350 V2 transponder - @marxio09dio
 - The flight controls check gave no hint of the order the FO expects - the main window now shows the next position to move to - @marxio09dio
 
 ## [1.1.2] - 2026-11-12

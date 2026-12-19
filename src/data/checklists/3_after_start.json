@@ -64,17 +64,6 @@
           ]
         }
       ]
-    },
-    {
-      "challenge": "flight_controls.ogg",
-      "response": ["checked", "set and checked"],
-      "label": "Flight Controls",
-      "copilot_response": "checked.ogg"
-    },
-    {
-      "challenge": "ground_clearance.ogg",
-      "response": ["received", "set and checked"],
-      "label": "Ground Clearance"
     }
   ],
   "completion": "after_start_checklist_completed.ogg"

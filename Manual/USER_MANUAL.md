@@ -106,9 +106,7 @@ The before start flow takes TCAS out of standby and sets the transponder mode, t
 
 - Announce each engine start (e.g., "Starting engine one").
 - When ignition is set to NORMAL, PF and PM will start the AFTER START flow pattern. If anti‑ice will be used, flaps may be left as required.
-- After the AFTER START flow, complete the flight controls check when prompted.
-- Control check sequence: Full Up, Full Down, Neutral, Full Left, Full Right, Neutral, Rudder Full Left, Rudder Full Right, Neutral. The FO calls out each position as it is reached and waits for you. The main window shows the next position to move to.
-- When the controls check is complete, call for the AFTER START checklist.
+- After the AFTER START flow, call for the AFTER START checklist.
 
 ![After Start flow pattern](Images/AFTER%20START%20FLOW%20PATTERN.png)
 
@@ -116,6 +114,8 @@ The before start flow takes TCAS out of standby and sets the transponder mode, t
 
 - PM announces when the cabin is ready.
 - After the AFTER START checklist, PM performs the TAXI flow pattern.
+- Call "flight controls check" once clear of the stand.
+- Control check sequence: Full Up, Full Down, Neutral, Full Left, Full Right, Neutral, Rudder Full Left, Rudder Full Right, Neutral. The FO calls out each position as it is reached and waits for you. The main window shows the next position to move to.
 - After T.O. CONFIG pushbutton is pressed PF calls for the TAXI checklist.
 
 ![Taxi flow pattern](Images/TAXI%20FLOW%20PATTERN.png)
@@ -204,14 +204,14 @@ Where a command takes a number, say it naturally: "two seven zero", "three hundr
 
 ### Launching Flows by Voice
 
-| Say                                                                        | Flow launched                                            |
-| -------------------------------------------------------------------------- | -------------------------------------------------------- |
-| "Clear left" / "Clear on the left" / "Left side clear" / "Clear left side" | Clear Left flow                                          |
-| "Before start procedure"                                                   | Before Start flow                                        |
-| "Runway entry procedure" / "Clear to line up"                              | Before Takeoff flow                                      |
-| "Takeoff"                                                                  | Takeoff flow                                             |
-| "Flight controls check"                                                    | Flight controls sequence, then the next After Start hint |
-| "Start engine two"                                                         | Starts engine 2 (single-engine taxi start)               |
+| Say                                                                        | Flow launched                                          |
+| -------------------------------------------------------------------------- | ------------------------------------------------------ |
+| "Clear left" / "Clear on the left" / "Left side clear" / "Clear left side" | Clear Left flow                                        |
+| "Before start procedure"                                                   | Before Start flow                                      |
+| "Runway entry procedure" / "Clear to line up"                              | Before Takeoff flow                                    |
+| "Takeoff"                                                                  | Takeoff flow                                           |
+| "Flight controls check"                                                    | Flight controls sequence, then the Taxi checklist hint |
+| "Start engine two"                                                         | Starts engine 2 (single-engine taxi start)             |
 
 ### Launching Checklists by Voice
 
@@ -422,33 +422,31 @@ The answers that carry numbers — speeds, altimeter settings, minimums, the run
 | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Gear Pins and Covers | "removed"                                                                                                                                                        |
 | Fuel Quantity        | "fuel quantity \_\_\_ kilograms / pounds / tons", optionally "balanced". The short forms "tons" / "kilograms" / "pounds" also match.                             |
-| Seat Belts           | _auto_ — checked against the seat belt switch                                                                                                                    |
+| Signs                | _auto_ — seat belts, no smoking and no mobile must each be ON or AUTO                                                                                            |
 | Barometric Reference | "altimeter \_\_\_\_ set" / "QNH \_\_\_\_ set" / "\_\_\_\_ set" / "set" — the FO reads the setting back. inHg (2700–3100) and hPa (900–1100) are both understood. |
 
 ### Before Start
 
-| Item                       | Say                                                                                                                                                               |
-| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Parking Brake              | "set" — verified against the parking brake                                                                                                                        |
-| Takeoff Speeds and Thrust  | "V1 \_\_\_ VR \_\_\_ V2 \_\_\_ flex \_\_" or "V1 \_\_\_ VR \_\_\_ V2 \_\_\_ toga" — all three speeds and the thrust setting must be said; the FO reads them back. |
-| Slides                     | "armed" — verified against the door slides                                                                                                                        |
-| Beacon                     | _auto_ — checked against the beacon switch                                                                                                                        |
-| Nose Wheel Disconnect Memo | "checked"                                                                                                                                                         |
+| Item                      | Say                                                                                                                                                               |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Parking Brake             | "set" — verified against the parking brake                                                                                                                        |
+| Takeoff Speeds and Thrust | "V1 \_\_\_ VR \_\_\_ V2 \_\_\_ flex \_\_" or "V1 \_\_\_ VR \_\_\_ V2 \_\_\_ toga" — all three speeds and the thrust setting must be said; the FO reads them back. |
+| Beacon                    | _auto_ — checked against the beacon switch                                                                                                                        |
 
 ### After Start
 
-| Item             | Say                                          |
-| ---------------- | -------------------------------------------- |
-| Anti Ice         | "engines on" / "engines on wings on" / "off" |
-| Flight Controls  | "checked"                                    |
-| Ground Clearance | "received"                                   |
+| Item     | Say                                          |
+| -------- | -------------------------------------------- |
+| Anti Ice | "engines on" / "engines on wings on" / "off" |
 
 ### Taxi
 
-| Item          | Say                                                 |
-| ------------- | --------------------------------------------------- |
-| Flap Settings | "config one plus f" / "config two" / "config three" |
-| Radar         | "on"                                                |
+| Item            | Say                                                                   |
+| --------------- | --------------------------------------------------------------------- |
+| Flight Controls | "checked"                                                             |
+| Flap Settings   | "config one plus f" / "config two" / "config three"                   |
+| Radar           | "on"                                                                  |
+| Signs           | _auto_ — seat belts, no smoking and no mobile must each be ON or AUTO |
 
 ### Departure Change
 
@@ -463,7 +461,6 @@ The answers that carry numbers — speeds, altimeter settings, minimums, the run
 
 | Item           | Say                                                                                                                                                  |
 | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Cabin Advisory | "secured" / "signaled"                                                                                                                               |
 | Takeoff Runway | The runway, then "confirmed" — e.g. "zero nine left confirmed". "Left", "right", "center" and "centre" are understood; the FO reads the runway back. |
 | Packs Settings | "on" / "on supplied by apu" / "off"                                                                                                                  |
 
@@ -478,7 +475,7 @@ The answers that carry numbers — speeds, altimeter settings, minimums, the run
 
 ### Landing
 
-Run silently — the FO checks spoilers armed, flaps and gear down, and calls out anything that is not set.
+Run silently — the FO checks signs on or auto, spoilers armed, flaps and gear down, and calls out anything that is not set.
 
 ### Parking
 
@@ -489,13 +486,10 @@ Run silently — the FO checks spoilers armed, flaps and gear down, and calls ou
 
 ### Securing the Aircraft
 
-| Item             | Say          |
-| ---------------- | ------------ |
-| Exterior Lights  | "off"        |
-| Ground Servicing | "off"        |
-| External Power   | "off" / "on" |
-| EFBs             | "off"        |
-| Batteries        | "off"        |
+| Item      | Say   |
+| --------- | ----- |
+| EFBs      | "off" |
+| Batteries | "off" |
 
 ---
 

@@ -426,6 +426,9 @@ class FlowRunner {
     const { setStepStatus } = useFlowStore.getState()
     setStepStatus(index, "verifying")
 
+    // The aircraft copies some LVars (TCAS) back every frame and can overwrite the FO's write; held buttons must not be pressed twice
+    const canRewrite = step.on.includes("(>L:") && !step.hold_ms
+
     let verified = false
     for (let attempt = 0; attempt < STEP_VERIFY.RETRIES; attempt++) {
       signal.throwIfAborted()
@@ -436,6 +439,7 @@ class FlowRunner {
         verified = true
         break
       }
+      if (canRewrite && attempt < STEP_VERIFY.RETRIES - 1) await writeSimvar(step.on)
     }
 
     if (!verified) {

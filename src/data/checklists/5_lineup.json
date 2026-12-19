@@ -3,11 +3,6 @@
   "name": "Line Up Checklist",
   "items": [
     {
-      "challenge": "cabin.ogg",
-      "response": ["secured", "signaled", "set and checked"],
-      "label": "Cabin Advisory"
-    },
-    {
       "challenge": "takeoff_runway.ogg",
       "response": ["confirmed", "set and checked"],
       "label": "Take off Runway",

@@ -220,12 +220,12 @@ export function resolveVoiceHints(args: ResolveVoiceHintsArgs): VoiceHintPhase |
     }
   }
 
-  // Flight controls checked — after start checklist is next
-  if (lastFl === "after_flight_controls_check" && lastCl !== "after_start" && ias <= TAXI_MAX_IAS) {
+  // Flight controls checked — taxi checklist is next
+  if (lastFl === "after_flight_controls_check" && lastCl === "after_start" && ias <= TAXI_MAX_IAS) {
     return {
-      id: "after_start_checklist",
-      title: "After start",
-      phrases: ["after start checklist"]
+      id: "call_taxi_checklist",
+      title: "Taxi",
+      phrases: ["taxi checklist"]
     }
   }
 
@@ -247,12 +247,16 @@ export function resolveVoiceHints(args: ResolveVoiceHintsArgs): VoiceHintPhase |
     }
   }
 
-  // After start — flow done, flight controls check is next
-  if (lastFl === "after_start" && lastCl !== "after_start" && ias <= TAXI_MAX_IAS) {
+  // After start — flow done, or the flight controls check was done early
+  if (
+    (lastFl === "after_start" || lastFl === "after_flight_controls_check") &&
+    lastCl !== "after_start" &&
+    ias <= TAXI_MAX_IAS
+  ) {
     return {
       id: "after_start_running",
       title: "After start",
-      phrases: ["flight controls check"]
+      phrases: ["after start checklist"]
     }
   }
 

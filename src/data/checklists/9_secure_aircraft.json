@@ -3,21 +3,6 @@
   "name": "Secure Aircraft Checklist",
   "items": [
     {
-      "challenge": "exterior_lights.ogg",
-      "response": ["off", "set and checked"],
-      "label": "Exterior Lights"
-    },
-    {
-      "challenge": "ground_servicing.ogg",
-      "response": ["off", "set and checked"],
-      "label": "Ground Servicing"
-    },
-    {
-      "challenge": "external_power.ogg",
-      "response": ["off", "on", "set and checked"],
-      "label": "External Power"
-    },
-    {
       "challenge": "efbs.ogg",
       "response": ["off", "set and checked"],
       "label": "EFBs"

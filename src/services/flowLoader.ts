@@ -59,8 +59,8 @@ function switchVars(name: string, lvar: string, on: boolean): Record<string, str
   return { [`${name}_cmd`]: `${value} (>L:${lvar})`, [`${name}_expect`]: value }
 }
 
-// The FMS PERF TO flaps since iniBuilds 1.2.6: 5 → flaps 1, 2 → flaps 2, 3 → flaps 3
-const TO_FLAPS_MAP: Record<number, string> = { 5: "1", 2: "2", 3: "3" }
+// Written by the A350 V2 tablet, not the FMS: 2 → flaps 1, 3 → flaps 2, 5 → flaps 3
+const TO_FLAPS_MAP: Record<number, string> = { 2: "1", 3: "2", 5: "3" }
 
 async function getTemplateVars(): Promise<Record<string, string>> {
   const { takeoff, landing } = usePerformanceStore.getState()

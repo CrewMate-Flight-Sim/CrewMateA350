@@ -40,22 +40,22 @@
     },
     {
       "label": "Oxy Test Hatch FO",
-      "read": "(L:INI_OXYTEST_HATCH_FO)",
-      "on": "1 (>L:INI_OXYTEST_HATCH_FO)",
+      "read": "(L:INI_OXY_HATCH_FO)",
+      "on": "1 (>L:INI_OXY_HATCH_FO)",
       "expect": 1
     },
     {
       "label": "Oxy Test Hatch FO",
-      "read": "(L:INI_OXYTEST_BLINKER_FO)",
-      "on": "1 (>L:INI_OXYTEST_BLINKER_FO)",
+      "read": "(L:INI_OXY_BLINKER_FO)",
+      "on": "1 (>L:INI_OXY_BLINKER_FO)",
       "hold_ms": 5000,
       "expect": 1,
       "skip_verify": true
     },
     {
       "label": "Oxy Test Hatch FO",
-      "read": "(L:INI_OXYTEST_HATCH_FO)",
-      "on": "0 (>L:INI_OXYTEST_HATCH_FO)",
+      "read": "(L:INI_OXY_HATCH_FO)",
+      "on": "0 (>L:INI_OXY_HATCH_FO)",
       "expect": 0
     }
   ]
