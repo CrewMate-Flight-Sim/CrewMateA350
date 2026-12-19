@@ -4,7 +4,12 @@ import { useEffect, useState } from "react"
 
 import { useChecklistStore } from "@/store/checklistStore"
 import { useFoPresenceStore } from "@/store/foPresenceStore"
-import { CHECKLIST_ABORT_COMMANDS, dispatchFoCommand, FO_AWAY_ALLOWED_COMMANDS } from "@/voice/commandDispatch"
+import {
+  CHECKLIST_ABORT_COMMANDS,
+  dispatchFoCommand,
+  FO_AWAY_ALLOWED_COMMANDS,
+  isFoCommand
+} from "@/voice/commandDispatch"
 
 type SpeechRecognizedPayload = {
   type?: string
@@ -22,6 +27,7 @@ export function useSpeechCommands({ voiceEnabled }: UseSpeechCommandsOptions) {
   const [recognizedText, setRecognizedText] = useState<string | null>(null)
   const [isValidCommand, setIsValidCommand] = useState(false)
   const [isUnrecognized, setIsUnrecognized] = useState(false)
+  const [ignoredReason, setIgnoredReason] = useState<string | null>(null)
   const [speechKey, setSpeechKey] = useState(0)
   const [speechEngineError, setSpeechEngineError] = useState<string | null>(null)
 
@@ -37,8 +43,13 @@ export function useSpeechCommands({ voiceEnabled }: UseSpeechCommandsOptions) {
       if (event.payload?.message) setSpeechEngineError(event.payload.message)
     })
 
+    const unlistenStatus = listen<{ status?: string }>("speech_engine_status", (event) => {
+      if (event.payload?.status === "ready") setSpeechEngineError(null)
+    })
+
     return () => {
       unlistenError.then((f) => f())
+      unlistenStatus.then((f) => f())
     }
   }, [])
 
@@ -50,6 +61,7 @@ export function useSpeechCommands({ voiceEnabled }: UseSpeechCommandsOptions) {
       if (!spokenText) return
 
       setSpeechKey((k) => k + 1)
+      setIgnoredReason(null)
 
       // Sidecar heard speech but it didn't match any known grammar — show in amber
       if (event.payload?.type === "speech_unrecognized") {
@@ -67,6 +79,7 @@ export function useSpeechCommands({ voiceEnabled }: UseSpeechCommandsOptions) {
       const isAllowedWhileAway = commandType === "discrete" && FO_AWAY_ALLOWED_COMMANDS.has(payload?.command as string)
 
       if (foAway && !isAllowedWhileAway) {
+        setIgnoredReason("FO outside")
         setRecognizedText(spokenText)
         setIsValidCommand(false)
         return
@@ -77,6 +90,8 @@ export function useSpeechCommands({ voiceEnabled }: UseSpeechCommandsOptions) {
       const isAbortCommand = commandType === "discrete" && CHECKLIST_ABORT_COMMANDS.has(payload?.command as string)
 
       if (checklistRunning && !isAbortCommand) {
+        // Anything else is most likely an answer to the checklist
+        if (commandType === "discrete" && isFoCommand(payload?.command)) setIgnoredReason("checklist running")
         setRecognizedText(spokenText)
         setIsValidCommand(false)
         return
@@ -87,6 +102,7 @@ export function useSpeechCommands({ voiceEnabled }: UseSpeechCommandsOptions) {
       if (commandType && payload !== undefined) {
         const handled = await dispatchFoCommand(commandType, payload)
         setIsValidCommand(handled)
+        if (!handled && commandType === "missed_approach_altitude") setIgnoredReason("no altitude set")
         return
       }
 
@@ -105,5 +121,5 @@ export function useSpeechCommands({ voiceEnabled }: UseSpeechCommandsOptions) {
     }
   }, [voiceEnabled])
 
-  return { recognizedText, isValidCommand, isUnrecognized, speechKey, speechEngineError }
+  return { recognizedText, isValidCommand, isUnrecognized, ignoredReason, speechKey, speechEngineError }
 }

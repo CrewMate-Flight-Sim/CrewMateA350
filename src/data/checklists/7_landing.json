@@ -4,6 +4,38 @@
   "mode": "silent",
   "items": [
     {
+      "label": "Signs on or auto",
+      "validations": [
+        {
+          "when": { "always": true },
+          "checks": [
+            {
+              "type": "any",
+              "groups": [
+                [{ "type": "simvar", "var": "(L:INI_SEATBELTS_SWITCH)", "expected": 0 }],
+                [{ "type": "simvar", "var": "(L:INI_SEATBELTS_SWITCH)", "expected": 1 }]
+              ]
+            },
+            {
+              "type": "any",
+              "groups": [
+                [{ "type": "simvar", "var": "(L:INI_NO_SMOKING_SWITCH)", "expected": 0 }],
+                [{ "type": "simvar", "var": "(L:INI_NO_SMOKING_SWITCH)", "expected": 1 }]
+              ]
+            },
+            {
+              "type": "any",
+              "groups": [
+                [{ "type": "simvar", "var": "(L:INI_SIGNS_NO_MOBILE)", "expected": 0 }],
+                [{ "type": "simvar", "var": "(L:INI_SIGNS_NO_MOBILE)", "expected": 1 }]
+              ]
+            }
+          ]
+        }
+      ],
+      "incorrect": "check_signs.ogg"
+    },
+    {
       "label": "Spoilers Armed",
       "validations": [
         {

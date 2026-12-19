@@ -1,12 +1,10 @@
-# CrewmateA350 — User Manual
+# CrewMate A350 — User Manual
 
-**CrewmateA350** is a virtual First Officer companion for the **Airbus A350** in Microsoft Flight Simulator. It listens to your voice, responds with audio callouts, runs automated cockpit flows, and guides you through interactive checklists — just like a real crew member.
+**CrewMate A350** is a virtual First Officer companion for the **Airbus A350** in Microsoft Flight Simulator. It listens to your voice, responds with audio callouts, runs automated cockpit flows, and guides you through interactive checklists — just like a real crew member.
 
 ---
 
-<div style="text-align: center;">
-  <img src="../crewmate.png" alt="Crewmate avatar" width="800">
-</div>
+![CrewMate](../src-tauri/icons/128x128.png)
 
 ## Table of Contents
 
@@ -22,34 +20,39 @@
 
 ### Requirements
 
+- **iniBuilds A350 V2.** For the earlier A350, use [CrewMate 1.1.2](https://github.com/CrewMate-Flight-Sim/CrewMateA350/releases/tag/crewmateinia350-v1.1.2). It stays available to download but is no longer maintained.
 - Install **an English** Windows speech recognition language pack (Settings → Time & language → Speech). Regional variants (e.g. US, UK, Australia, India) are supported — whichever English recognizer Windows exposes. If several English packs are installed, the active engine follows Windows' installed-recognizer order.
 - **Set up Windows Speech Recognition once** before using the Voice Trainer. The trainer teaches Windows your voice, and Windows needs an existing speech profile to train. If the setup has never been run, there is no profile and training cannot start.
 - To use the trainer app, set your Display Language to EN‑US while training (you can change it back afterward).
 
 ### Voice Modes
 
-CrewmateA350 supports two voice recognition modes, chosen with **Voice Mode** in Settings:
+CrewMate A350 supports two voice recognition modes, chosen with **Voice mode** in Settings:
 
 | Mode                 | How it works                                                                                                    |
 | -------------------- | --------------------------------------------------------------------------------------------------------------- |
 | **Always listening** | The microphone is always listening. Speak naturally.                                                            |
 | **Push-to-talk**     | The FO only listens while you hold the **PTT button**. Keep holding until you finish the command, then release. |
 
-The mic button on the toolbar is the master switch in both modes. When it is off the FO hears nothing, even with PTT held. The icon shows what the FO can hear:
+The mic button on the toolbar is the master switch in both modes. When it is off the FO hears nothing, even with PTT held. It shows in a word what the FO can hear:
 
-| Toolbar mic | Meaning                                            |
-| ----------- | -------------------------------------------------- |
-| Crossed out | Off. The FO hears nothing.                         |
-| Red         | Always listening. The FO hears everything.         |
-| Faded red   | Push-to-talk, ready. Hold the PTT button to speak. |
-| Green       | Push-to-talk, PTT held. The FO is listening.       |
+| Toolbar mic                    | Meaning                                                     |
+| ------------------------------ | ----------------------------------------------------------- |
+| **Listening** (green)          | Always listening. The FO hears everything.                  |
+| **Hold to talk** (green frame) | Push-to-talk, ready. Hold the PTT button to speak.          |
+| **Talking** (green)            | Push-to-talk, PTT held. The FO is listening.                |
+| **Muted** (amber frame)        | Hold to mute held. The FO hears nothing.                    |
+| **Mic off** (grey)             | Off. The FO hears nothing.                                  |
+| **Waiting** (grey)             | The aircraft is not loaded yet. The FO hears nothing.       |
+| **No voice** (red)             | Voice recognition is unavailable. The main window says why. |
 
-### PTT and Mic On/Off Buttons
+### PTT, Mic on/off and Hold to mute Buttons
 
-Both buttons can be a keyboard key, mouse button 4 or 5, or a button or hat on a joystick, yoke, throttle or game controller. They work while MSFS has focus, including in fullscreen.
+Each button can be a keyboard key, mouse button 4 or 5, or a button or hat on a joystick, yoke, throttle or game controller. They work while MSFS has focus, including in fullscreen.
 
-- **PTT Button**: hold to talk in Push-to-talk mode.
-- **Mic On/Off**: works like clicking the toolbar mic, in either mode. It only works while the sim is connected.
+- **PTT button**: hold to talk in Push-to-talk mode.
+- **Mic on/off**: works like clicking the toolbar mic, in either mode. It only works while the sim is connected.
+- **Hold to mute**: the FO ignores you while it is held, in either mode, and listens again about half a second after you release it. Useful when you talk to ATC in another app: set it to the same button as your ATC talk key. It never switches the mic on.
 
 To set one, open **Settings → Microphone**, click **Set** and press the key or button. Press **Esc** or click **Cancel** to stop without changing it, and click **×** to clear it.
 
@@ -60,16 +63,17 @@ CrewMate does not take the key or button away from MSFS, so pick one that is not
 | Setting                                      | What it does                                                                                                                                       |
 | -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Copilot**                                  | Which voice the FO speaks with (Jenny, Aria, Guy, Christopher).                                                                                    |
-| **Ground Eng.**                              | The voice used by the ground engineer on the interphone.                                                                                           |
-| **Output Device**                            | Where the FO's audio is played. Useful if you keep the sim on one device and voices on another.                                                    |
-| **Input Device**                             | Which microphone the speech engine listens to.                                                                                                     |
-| **Sound Volume**                             | How loud the FO's audio is (0–200; above 100 amplifies).                                                                                           |
-| **Voice Sensitivity**                        | How confident the engine must be before accepting a command (50–100). Lower is more tolerant and may accept the wrong command; higher is stricter. |
-| **Voice Mode**                               | **Always listening** or **Push-to-talk**. See [Voice Modes](#voice-modes).                                                                         |
-| **PTT Button**                               | The key or button held to talk in Push-to-talk mode.                                                                                               |
-| **Mic On/Off**                               | A key or button that switches the mic on and off, like the toolbar mic.                                                                            |
+| **Ground engineer**                          | The voice used by the ground engineer on the interphone.                                                                                           |
+| **Output device**                            | Where the FO's audio is played. Useful if you keep the sim on one device and voices on another.                                                    |
+| **Input device**                             | Which microphone the speech engine listens to.                                                                                                     |
+| **Sound volume**                             | How loud the FO's audio is (0–200; above 100 amplifies).                                                                                           |
+| **Required confidence**                      | How confident the engine must be before accepting a command (50–100). Lower is more tolerant and may accept the wrong command; higher is stricter. |
+| **Voice mode**                               | **Always listening** or **Push-to-talk**. See [Voice Modes](#voice-modes).                                                                         |
+| **PTT button**                               | The key or button held to talk in Push-to-talk mode.                                                                                               |
+| **Mic on/off**                               | A key or button that switches the mic on and off, like the toolbar mic.                                                                            |
+| **Hold to mute**                             | A key or button that mutes the mic while held, for example while talking to ATC.                                                                   |
 | **Hold checklist on incorrect item**         | On: the FO repeats the challenge until the item is answered correctly. Off: the item is skipped and the checklist moves on.                        |
-| **Auto Ground lights control**               | On: the FO operates landing, taxi and strobe lights during the flows. Off: the lights are left to you.                                             |
+| **Auto ground lights control**               | On: the FO operates landing, taxi and strobe lights during the flows. Off: the lights are left to you.                                             |
 | **5 minutes cool down (for engine shutoff)** | On: the FO refuses to shut an engine down until five minutes have passed since landing, and says so. Off: engines can be shut down at any time.    |
 | **Approach deviation calls**                 | On: the FO calls speed, sink rate, bank, pitch, localizer and glide deviations between 1,000 ft and 50 ft. Off: no deviation calls.                |
 
@@ -88,7 +92,7 @@ This tutorial assumes you are parked at the gate with engines off. You are the C
 - 44 min: PM departs for external walkaround. PF starts cockpit preparation.
   ![Cockpit Preparation flow pattern](Images/COCKPIT%20PREPARATION%20FLOW%20PATTERN.png)
 - 35 min: PM returns and starts cockpit preparation on the right-hand side. The FO reports the walkaround: "all good, no issues found", or each worn tyre or brake by gear (nose, left main, right main) followed by "we need maintenance". Worn means red on the EFB maintenance page.
-- 25 min: PF conducts the departure briefing (enter takeoff data in the Takeoff Performance window, including the departure **Runway** — the FO reads it back on the LINE-UP checklist).
+- 25 min: PF conducts the departure briefing (enter takeoff data in the Takeoff Performance window, including the departure **Runway**, which the FO reads back on the LINE-UP checklist, and the **Flaps** set in the FMS, which the FO sets in the AFTER START flow and checks on the TAXI checklist). With Flaps left empty the FO says "check flaps" and does not move the lever. The plan keeps its values between flights, so check the flaps each time.
 - 20 min: PF calls for the COCKPIT PREPARATION checklist.
 - 5 min: PM closes the table, and a reminder to start the APU is shown.
 - 1 min: CrewMate closes the cockpit door. PF and PM perform before start flow, after that PF calls for the BEFORE START checklist.
@@ -103,16 +107,16 @@ The before start flow takes TCAS out of standby and sets the transponder mode, t
 
 - Announce each engine start (e.g., "Starting engine one").
 - When ignition is set to NORMAL, PF and PM will start the AFTER START flow pattern. If anti‑ice will be used, flaps may be left as required.
-- After the AFTER START flow, complete the flight controls check when prompted.
-- Control check sequence: Full Up, Full Down, Neutral, Full Left, Full Right, Neutral, Rudder Full Left, Rudder Full Right, Neutral. The FO calls out each position as it is reached and waits for you.
-- When the controls check is complete, call for the AFTER START checklist.
+- After the AFTER START flow, call for the AFTER START checklist.
 
 ![After Start flow pattern](Images/AFTER%20START%20FLOW%20PATTERN.png)
 
 ### Taxi
 
-- PM announces when the cabin is ready.
+- PM announces when the cabin is ready, here and again in the descent.
 - After the AFTER START checklist, PM performs the TAXI flow pattern.
+- Call "flight controls check" once clear of the stand.
+- Control check sequence: Full Up, Full Down, Neutral, Full Left, Full Right, Neutral, Rudder Full Left, Rudder Full Right, Neutral. The FO calls out each position as it is reached and waits for you. The main window shows the next position to move to.
 - After T.O. CONFIG pushbutton is pressed PF calls for the TAXI checklist.
 
 ![Taxi flow pattern](Images/TAXI%20FLOW%20PATTERN.png)
@@ -155,7 +159,7 @@ The before start flow takes TCAS out of standby and sets the transponder mode, t
 
 - After passing the transition level call for "set altimeters/QNH", complete the APPROACH checklist.
 - The transition altitude and transition level calls are skipped when the altimeter has already been set, so setting standard early does not produce a redundant call later.
-- Between 1,000 ft and 50 ft radio altitude with the gear down, the FO calls the FCOM approach deviations: "speed" (below the speed target -5 kt or above +10 kt), "sink rate" (more than 1,000 ft/min), "bank" (more than 6°), "pitch" (above 10° or below 0°), "localizer" and "glide" (more than ½ dot, ILS only). Each call is made once and again only after the value has come back inside the limit. They stop after a go-around until the next approach, and can be switched off in Settings.
+- Between 1,000 ft and 50 ft radio altitude with the gear down, the FO calls the FCOM approach deviations: "speed" (below the speed target -5 kt or above +10 kt), "sink rate" (more than 1,000 ft/min), "bank" (more than 6°), "pitch" (above 10° or below 0°), "localizer" (more than ½ dot) and "glide" (more than 1 dot), both ILS only. Each call is made once and again only after the value has come back inside the limit. They stop after a go-around until the next approach, and can be switched off in Settings.
 
 ### Landing
 
@@ -195,20 +199,20 @@ Where a command takes a number, say it naturally: "two seven zero", "three hundr
 
 ### Preflight Timer
 
-| Say                                                                                     | What happens                                                             |
-| --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| "Let's prepare the aircraft" / "Let's prepare the flight" / "Let's set up the aircraft" | Starts the preflight countdown timer to help you track preparation time. |
+| Say                                                                                     | What happens                                                                                                  |
+| --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| "Let's prepare the aircraft" / "Let's prepare the flight" / "Let's set up the aircraft" | Starts the preflight countdown timer to help you track preparation time. **Stop** in the main window ends it. |
 
 ### Launching Flows by Voice
 
-| Say                                                                        | Flow launched                                            |
-| -------------------------------------------------------------------------- | -------------------------------------------------------- |
-| "Clear left" / "Clear on the left" / "Left side clear" / "Clear left side" | Clear Left flow                                          |
-| "Before start procedure"                                                   | Before Start flow                                        |
-| "Runway entry procedure" / "Clear to line up"                              | Before Takeoff flow                                      |
-| "Takeoff"                                                                  | Takeoff flow                                             |
-| "Flight controls check"                                                    | Flight controls sequence, then the next After Start hint |
-| "Start engine two"                                                         | Starts engine 2 (single-engine taxi start)               |
+| Say                                                                        | Flow launched                                          |
+| -------------------------------------------------------------------------- | ------------------------------------------------------ |
+| "Clear left" / "Clear on the left" / "Left side clear" / "Clear left side" | Clear Left flow                                        |
+| "Before start procedure"                                                   | Before Start flow                                      |
+| "Runway entry procedure" / "Clear to line up"                              | Before Takeoff flow                                    |
+| "Takeoff"                                                                  | Takeoff flow                                           |
+| "Flight controls check"                                                    | Flight controls sequence, then the Taxi checklist hint |
+| "Start engine two"                                                         | Starts engine 2 (single-engine taxi start)             |
 
 ### Launching Checklists by Voice
 
@@ -288,11 +292,11 @@ The FO will confirm speed limits before moving flaps while airborne.
 
 ### Missed Approach Altitude
 
-| Say                                                       | What happens                                                    |
-| --------------------------------------------------------- | --------------------------------------------------------------- |
-| "Set go around altitude" / "Set missed approach altitude" | Uses the missed approach altitude from the Landing Plan window. |
-| "Set go around altitude \_\_\_ feet"                      | Sets an explicit altitude in feet.                              |
-| "Set go around altitude flight level \_\_\_"              | Sets an explicit flight level.                                  |
+| Say                                                       | What happens                                                                                                  |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| "Set go around altitude" / "Set missed approach altitude" | Uses the missed approach altitude from the Landing Plan window. If it is empty, the FO leaves the dial alone. |
+| "Set go around altitude \_\_\_ feet"                      | Sets an explicit altitude in feet.                                                                            |
+| "Set go around altitude flight level \_\_\_"              | Sets an explicit flight level.                                                                                |
 
 The FO reads the altitude back — "go around altitude, four thousand, feet set".
 
@@ -419,33 +423,31 @@ The answers that carry numbers — speeds, altimeter settings, minimums, the run
 | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Gear Pins and Covers | "removed"                                                                                                                                                        |
 | Fuel Quantity        | "fuel quantity \_\_\_ kilograms / pounds / tons", optionally "balanced". The short forms "tons" / "kilograms" / "pounds" also match.                             |
-| Seat Belts           | _auto_ — checked against the seat belt switch                                                                                                                    |
+| Signs                | _auto_ — seat belts, no smoking and no mobile must each be ON or AUTO                                                                                            |
 | Barometric Reference | "altimeter \_\_\_\_ set" / "QNH \_\_\_\_ set" / "\_\_\_\_ set" / "set" — the FO reads the setting back. inHg (2700–3100) and hPa (900–1100) are both understood. |
 
 ### Before Start
 
-| Item                       | Say                                                                                                                                                               |
-| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Parking Brake              | "set" — verified against the parking brake                                                                                                                        |
-| Takeoff Speeds and Thrust  | "V1 \_\_\_ VR \_\_\_ V2 \_\_\_ flex \_\_" or "V1 \_\_\_ VR \_\_\_ V2 \_\_\_ toga" — all three speeds and the thrust setting must be said; the FO reads them back. |
-| Slides                     | "armed" — verified against the door slides                                                                                                                        |
-| Beacon                     | _auto_ — checked against the beacon switch                                                                                                                        |
-| Nose Wheel Disconnect Memo | "checked"                                                                                                                                                         |
+| Item                      | Say                                                                                                                                                               |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Parking Brake             | "set" — verified against the parking brake                                                                                                                        |
+| Takeoff Speeds and Thrust | "V1 \_\_\_ VR \_\_\_ V2 \_\_\_ flex \_\_" or "V1 \_\_\_ VR \_\_\_ V2 \_\_\_ toga" — all three speeds and the thrust setting must be said; the FO reads them back. |
+| Beacon                    | _auto_ — checked against the beacon switch                                                                                                                        |
 
 ### After Start
 
-| Item             | Say                                          |
-| ---------------- | -------------------------------------------- |
-| Anti Ice         | "engines on" / "engines on wings on" / "off" |
-| Flight Controls  | "checked"                                    |
-| Ground Clearance | "received"                                   |
+| Item     | Say                                          |
+| -------- | -------------------------------------------- |
+| Anti Ice | "engines on" / "engines on wings on" / "off" |
 
 ### Taxi
 
-| Item          | Say                                                 |
-| ------------- | --------------------------------------------------- |
-| Flap Settings | "config one plus f" / "config two" / "config three" |
-| Radar         | "on"                                                |
+| Item            | Say                                                                   |
+| --------------- | --------------------------------------------------------------------- |
+| Flight Controls | "checked"                                                             |
+| Flap Settings   | "config one plus f" / "config two" / "config three"                   |
+| Radar           | "on"                                                                  |
+| Signs           | _auto_ — seat belts, no smoking and no mobile must each be ON or AUTO |
 
 ### Departure Change
 
@@ -460,7 +462,6 @@ The answers that carry numbers — speeds, altimeter settings, minimums, the run
 
 | Item           | Say                                                                                                                                                  |
 | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Cabin Advisory | "secured" / "signaled"                                                                                                                               |
 | Takeoff Runway | The runway, then "confirmed" — e.g. "zero nine left confirmed". "Left", "right", "center" and "centre" are understood; the FO reads the runway back. |
 | Packs Settings | "on" / "on supplied by apu" / "off"                                                                                                                  |
 
@@ -475,7 +476,7 @@ The answers that carry numbers — speeds, altimeter settings, minimums, the run
 
 ### Landing
 
-Run silently — the FO checks spoilers armed, flaps and gear down, and calls out anything that is not set.
+Run silently — the FO checks signs on or auto, spoilers armed, flaps and gear down, and calls out anything that is not set.
 
 ### Parking
 
@@ -486,13 +487,10 @@ Run silently — the FO checks spoilers armed, flaps and gear down, and calls ou
 
 ### Securing the Aircraft
 
-| Item             | Say          |
-| ---------------- | ------------ |
-| Exterior Lights  | "off"        |
-| Ground Servicing | "off"        |
-| External Power   | "off" / "on" |
-| EFBs             | "off"        |
-| Batteries        | "off"        |
+| Item      | Say   |
+| --------- | ----- |
+| EFBs      | "off" |
+| Batteries | "off" |
 
 ---
 
@@ -501,10 +499,10 @@ Run silently — the FO checks spoilers armed, flaps and gear down, and calls ou
 **The FO isn't hearing me**
 
 - Check that your microphone is selected and working.
-- Adjust the **Voice Sensitivity** setting.
-- In Push-to-talk mode, check that a **PTT Button** is set and that the toolbar mic turns green while you hold it.
+- Lower **Required confidence** in Settings.
+- In Push-to-talk mode, check that a **PTT button** is set and that the toolbar mic changes from **Hold to talk** to **Talking** while you hold it.
 
-**My PTT or Mic On/Off key does nothing while MSFS has focus**
+**My PTT, Mic on/off or Hold to mute key does nothing while MSFS has focus**
 
 - MSFS is probably running as administrator. Run CrewMate as administrator too.
 

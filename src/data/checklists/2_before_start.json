@@ -20,19 +20,6 @@
       "label": "Takeoff Speeds and Thrust",
       "takeoff_confirmation": true
     },
-
-    {
-      "challenge": "slides.ogg",
-      "response": ["armed", "set and checked"],
-      "label": "Slides",
-      "incorrect": "are_you_sure.ogg",
-      "validations": [
-        {
-          "when": { "always": true },
-          "checks": [{ "type": "simvar", "var": "(L:INI_DOOR0_ARMED)", "expected": 1 }]
-        }
-      ]
-    },
     {
       "label": "Beacon On",
       "validations": [
@@ -42,11 +29,6 @@
         }
       ],
       "incorrect": "check_beacon.ogg"
-    },
-    {
-      "challenge": "nws_disc_memo.ogg",
-      "response": ["checked", "set and checked"],
-      "label": "Nose Wheel disconnect Memo"
     }
   ],
   "completion": "before_start_checklist_completed.ogg"

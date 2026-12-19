@@ -1,7 +1,8 @@
+mod manual;
 mod windows;
 
 const CONFIG: crewmate_core::Config = crewmate_core::Config {
-    app_name: "Crewmate INI A350",
+    app_name: "CrewMate A350",
     log_file_stem: "crewmateinia350",
     modal_windows: &["takeoff", "landing", "settings"],
     setup: None,
@@ -11,6 +12,7 @@ const CONFIG: crewmate_core::Config = crewmate_core::Config {
 pub fn run() {
     crewmate_core::builder(CONFIG)
         .invoke_handler(crewmate_core::handler![
+            manual::open_manual,
             windows::open_landing_window,
             windows::open_settings_window,
             windows::open_takeoff_window,

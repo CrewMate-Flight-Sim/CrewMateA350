@@ -67,7 +67,41 @@ export const FO_AWAY_ALLOWED_COMMANDS = new Set([
 
 // ─── Discrete command map ─────────────────────────────────────────────────────
 
-export const DISCRETE_COMMAND_MAP: Record<string, () => void | Promise<void>> = {
+type CommandHandler = () => void | Promise<void>
+
+// The FO answers "check" while doing it
+const ack =
+  (action: () => unknown): CommandHandler =>
+  async () => {
+    playSound("check.ogg")
+    await action()
+  }
+
+// Not every A350 has brake fans, and the FO questions the call on one without them
+const brakeFan =
+  (position: number): CommandHandler =>
+  async () => {
+    const isFitted = (await simvarGet("(L:INI_OPTION_BRAKE_FANS)")) === 1
+    if (isFitted) {
+      playSound("check.ogg")
+      await setBrakeFan(position)
+    } else {
+      playSound("are_you_sure.ogg")
+    }
+  }
+
+// The ground engineer only answers after "ground call", once per call, and takes a moment to do it
+const groundService =
+  (action: () => Promise<void>, sound: string, minMs = 3000, maxMs = 8000): CommandHandler =>
+  async () => {
+    if (!useGroundEngineerStore.getState().isActive) return
+    useGroundEngineerStore.getState().deactivate()
+    await randomDelay(minMs, maxMs)
+    await action()
+    await playSound(sound, { pack: gePack() })
+  }
+
+export const DISCRETE_COMMAND_MAP: Record<string, CommandHandler> = {
   // ── Gear ──────────────────────────────────────────────────────────────────
   gear_up: () => setGearHandle(0),
   gear_down: () => setGearHandle(1),
@@ -81,137 +115,49 @@ export const DISCRETE_COMMAND_MAP: Record<string, () => void | Promise<void>> = 
   go_around_flaps: () => executeGoAround(),
 
   // ── Brake Fan ─────────────────────────────────────────────────────────────
-  brake_fan_on: async () => {
-    const isFitted = (await simvarGet("(L:INI_OPTION_BRAKE_FANS)")) === 1
-    if (isFitted) {
-      playSound("check.ogg")
-      await setBrakeFan(1)
-    } else {
-      playSound("are_you_sure.ogg")
-    }
-  },
-
-  brake_fan_off: async () => {
-    const isFitted = (await simvarGet("(L:INI_OPTION_BRAKE_FANS)")) === 1
-    if (isFitted) {
-      playSound("check.ogg")
-      await setBrakeFan(0)
-    } else {
-      playSound("are_you_sure.ogg")
-    }
-  },
+  brake_fan_on: brakeFan(1),
+  brake_fan_off: brakeFan(0),
 
   // Control handover
-  you_have_ctrl: () => {
-    playSound("i_have_ctrl.ogg")
-  },
-  i_have_ctrl: () => {
-    playSound("you_have_ctrl.ogg")
-  },
+  you_have_ctrl: () => playSound("i_have_ctrl.ogg"),
+  i_have_ctrl: () => playSound("you_have_ctrl.ogg"),
 
   // ── Lights ────────────────────────────────────────────────────────────────
-  landing_lights_on: () => {
-    playSound("check.ogg")
-    setLandingLights(1)
-  },
-  landing_lights_off: () => {
-    playSound("check.ogg")
-    setLandingLights(0)
-  },
-  takeoff_lights_on: () => {
-    playSound("check.ogg")
-    setTaxiLights(0)
-  },
-  taxi_lights_on: () => {
-    playSound("check.ogg")
-    setTaxiLights(1)
-  },
-  taxi_lights_off: () => {
-    playSound("check.ogg")
-    setTaxiLights(2)
-  },
-  strobe_lights_on: () => {
-    playSound("check.ogg")
-    setStrobeLights(0)
-  },
-  strobe_lights_auto: () => {
-    playSound("check.ogg")
-    setStrobeLights(1)
-  },
-  strobe_lights_off: () => {
-    playSound("check.ogg")
-    setStrobeLights(2)
-  },
+  landing_lights_on: ack(() => setLandingLights(1)),
+  landing_lights_off: ack(() => setLandingLights(0)),
+  takeoff_lights_on: ack(() => setTaxiLights(0)),
+  taxi_lights_on: ack(() => setTaxiLights(1)),
+  taxi_lights_off: ack(() => setTaxiLights(2)),
+  strobe_lights_on: ack(() => setStrobeLights(0)),
+  strobe_lights_auto: ack(() => setStrobeLights(1)),
+  strobe_lights_off: ack(() => setStrobeLights(2)),
 
   // ── Flight director & bird ────────────────────────────────────────────────
-  flight_director_on: () => {
-    playSound("check.ogg")
-    setFlightDirector(1)
-  },
-  flight_director_off: () => {
-    playSound("check.ogg")
-    setFlightDirector(0)
-  },
-  flight_director_off_bird_on: async () => {
-    playSound("check.ogg")
+  flight_director_on: ack(() => setFlightDirector(1)),
+  flight_director_off: ack(() => setFlightDirector(0)),
+  flight_director_off_bird_on: ack(async () => {
     await setFlightDirector(0)
     await setBird(1)
-  },
-  bird_on: () => {
-    playSound("check.ogg")
-    setBird(1)
-  },
-  bird_off: () => {
-    playSound("check.ogg")
-    setBird(0)
-  },
+  }),
+  bird_on: ack(() => setBird(1)),
+  bird_off: ack(() => setBird(0)),
 
   // ── Autopilot  ──────────────────────────────────────────────
-  autopilot_engage: () => {
-    playSound("check.ogg")
-    setAutoPilot(1)
-  },
+  autopilot_engage: ack(() => setAutoPilot(1)),
   autopilot_disconnect: () => setAutoPilot(0),
 
   // ── FCU knob commands ──────────────────────────────
-  pull_heading: () => {
-    playSound("check.ogg")
-    setSelHeading(1)
-  },
-  manage_nav: () => {
-    playSound("check.ogg")
-    setManagedHeading(1)
-  },
-  pull_altitude: () => {
-    playSound("check.ogg")
-    setSelAlt(1)
-  },
-  manage_altitude: () => {
-    playSound("check.ogg")
-    setManagedAlt(1)
-  },
-  pull_speed: () => {
-    playSound("check.ogg")
-    setSelSpeed(1)
-  },
-  manage_speed: () => {
-    playSound("check.ogg")
-    setManagedSpeed(1)
-  },
-  push_to_level_off: () => {
-    playSound("check.ogg")
-    setLevelOff(1)
-  },
-  arm_approach: () => {
-    playSound("check.ogg")
-    setAPPR(1)
-  },
-  arm_localizer: () => {
-    playSound("check.ogg")
-    setLOC(1)
-  },
+  pull_heading: ack(() => setSelHeading(1)),
+  manage_nav: ack(() => setManagedHeading(1)),
+  pull_altitude: ack(() => setSelAlt(1)),
+  manage_altitude: ack(() => setManagedAlt(1)),
+  pull_speed: ack(() => setSelSpeed(1)),
+  manage_speed: ack(() => setManagedSpeed(1)),
+  push_to_level_off: ack(() => setLevelOff(1)),
+  arm_approach: ack(() => setAPPR(1)),
+  arm_localizer: ack(() => setLOC(1)),
   set_runway_track: () => {
-    const hdg = useTelemetryStore.getState().telemetry?.["arrRunwayHdg"]
+    const hdg = useTelemetryStore.getState().telemetry?.arrRunwayHdg
     if (hdg != null) {
       playSound("check.ogg")
       setHeadingDial(hdg)
@@ -236,18 +182,14 @@ export const DISCRETE_COMMAND_MAP: Record<string, () => void | Promise<void>> = 
     }
   }, // might need a look, it breaks when you want to preset
 
-  set_altimeter: async () => {
-    playSound("check.ogg")
+  set_altimeter: ack(async () => {
     await setStdBaro(0)
     await delay(500)
     await simvarSet("(>K:BAROMETRIC)")
-  },
+  }),
 
   // ── APU and Engine ───────────────────────────────────────────────────────────────────
-  apu_start: () => {
-    playSound("check.ogg")
-    setStartAPU(1)
-  },
+  apu_start: ack(() => setStartAPU(1)),
   start_engine_2: async () => {
     playSound("check.ogg")
     setIgnKnob(2)
@@ -257,36 +199,15 @@ export const DISCRETE_COMMAND_MAP: Record<string, () => void | Promise<void>> = 
   },
 
   // ── Anti-ice ──────────────────────────────────────────────────────────────
-  engine_anti_ice_on: () => {
-    playSound("check.ogg")
-    setEngAntiIce(1)
-  },
-  engine_anti_ice_off: () => {
-    playSound("check.ogg")
-    setEngAntiIce(0)
-  },
-  wing_anti_ice_on: () => {
-    playSound("check.ogg")
-    setWingAntiIce(1)
-  },
-  wing_anti_ice_off: () => {
-    playSound("check.ogg")
-    setWingAntiIce(0)
-  },
+  engine_anti_ice_on: ack(() => setEngAntiIce(1)),
+  engine_anti_ice_off: ack(() => setEngAntiIce(0)),
+  wing_anti_ice_on: ack(() => setWingAntiIce(1)),
+  wing_anti_ice_off: ack(() => setWingAntiIce(0)),
 
   // ── Seat belts ────────────────────────────────────────────────────────────
-  seat_belts_on: () => {
-    playSound("check.ogg")
-    setSeatBelts(0)
-  },
-  seat_belts_off: () => {
-    playSound("check.ogg")
-    setSeatBelts(2)
-  },
-  seat_belts_auto: () => {
-    playSound("check.ogg")
-    setSeatBelts(1)
-  },
+  seat_belts_on: ack(() => setSeatBelts(0)),
+  seat_belts_off: ack(() => setSeatBelts(2)),
+  seat_belts_auto: ack(() => setSeatBelts(1)),
 
   // ── Wipers ────────────────────────────────────────────────────────────────
   wipers_off: () => setWipers(3),
@@ -352,55 +273,17 @@ export const DISCRETE_COMMAND_MAP: Record<string, () => void | Promise<void>> = 
     await playSound("go_ahead.ogg", { pack: gePack() })
     useGroundEngineerStore.getState().activate()
   },
-  connect_gpu: async () => {
-    if (!useGroundEngineerStore.getState().isActive) return
-    useGroundEngineerStore.getState().deactivate()
-    await randomDelay(3000, 8000)
-    await setGPU(true)
-    await playSound("gpu_on.ogg", { pack: gePack() })
-  },
-  disconnect_gpu: async () => {
-    if (!useGroundEngineerStore.getState().isActive) return
-    useGroundEngineerStore.getState().deactivate()
-    await randomDelay(3000, 8000)
-    await setGPU(false)
-    await playSound("gpu_off.ogg", { pack: gePack() })
-  },
-  connect_asu: async () => {
-    if (!useGroundEngineerStore.getState().isActive) return
-    useGroundEngineerStore.getState().deactivate()
-    await randomDelay(3000, 8000)
-    await setASU(true)
-    await playSound("asu_on.ogg", { pack: gePack() })
-  },
-  disconnect_asu: async () => {
-    if (!useGroundEngineerStore.getState().isActive) return
-    useGroundEngineerStore.getState().deactivate()
-    await randomDelay(3000, 8000)
-    await setASU(false)
-    await playSound("asu_off.ogg", { pack: gePack() })
-  },
-  connect_acu: async () => {
-    if (!useGroundEngineerStore.getState().isActive) return
-    useGroundEngineerStore.getState().deactivate()
-    await randomDelay(3000, 8000)
-    await setACU(true)
-    await playSound("acu_on.ogg", { pack: gePack() })
-  },
-  disconnect_acu: async () => {
-    if (!useGroundEngineerStore.getState().isActive) return
-    useGroundEngineerStore.getState().deactivate()
-    await randomDelay(3000, 8000)
-    await setACU(false)
-    await playSound("acu_off.ogg", { pack: gePack() })
-  },
-  disconnect_all_ground: async () => {
-    if (!useGroundEngineerStore.getState().isActive) return
-    useGroundEngineerStore.getState().deactivate()
-    await randomDelay(5000, 12000)
-    await disconnectAllGround()
-    await playSound("all_off.ogg", { pack: gePack() })
-  }
+  connect_gpu: groundService(() => setGPU(true), "gpu_on.ogg"),
+  disconnect_gpu: groundService(() => setGPU(false), "gpu_off.ogg"),
+  connect_asu: groundService(() => setASU(true), "asu_on.ogg"),
+  disconnect_asu: groundService(() => setASU(false), "asu_off.ogg"),
+  connect_acu: groundService(() => setACU(true), "acu_on.ogg"),
+  disconnect_acu: groundService(() => setACU(false), "acu_off.ogg"),
+  disconnect_all_ground: groundService(disconnectAllGround, "all_off.ogg", 5000, 12000)
+}
+
+export function isFoCommand(command: unknown): boolean {
+  return typeof command === "string" && command in DISCRETE_COMMAND_MAP
 }
 
 // ─── FO command dispatcher (heading, altitude, speed, fma) ────────
@@ -463,7 +346,8 @@ export async function dispatchFoCommand(commandType: string, payload: Record<str
         (payload.mode as string) === "auto"
           ? usePerformanceStore.getState().landing?.missedAltitude
           : (payload.value as number | undefined)
-      if (altValue == null) return true
+      // An empty Landing Plan field is stored as 0
+      if (!altValue) return false
       setAltitudeDial(altValue)
       playSoundSequence(buildGoAroundAltSequence(altValue))
       return true

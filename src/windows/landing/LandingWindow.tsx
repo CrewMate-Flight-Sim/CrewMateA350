@@ -1,16 +1,16 @@
 import { emit } from "@tauri-apps/api/event"
 import { getCurrentWindow } from "@tauri-apps/api/window"
-import { Info } from "lucide-react"
-import { useEffect, useRef } from "react"
+import { useEffect, useRef, useState } from "react"
 
+import { InfoHint } from "@/components/InfoHint"
+import { PlanField } from "@/components/PlanField"
 import { Button } from "@/components/ui/button"
+import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { TooltipProvider, Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip"
+import { NativeSelect } from "@/components/ui/native-select"
+import { useCloseOnEscape } from "@/hooks/useCloseOnEscape"
 import { usePerformanceStore } from "@/store/performanceStore"
-
-const SELECT_CLS =
-  "w-full h-8 bg-slate-900/50 border border-slate-600 text-white text-xs rounded-md px-2 focus:outline-none focus:ring-2 focus:ring-cyan-500"
 
 const MISSED_ALT_MIN = 1000
 const MISSED_ALT_MAX = 20000
@@ -18,7 +18,10 @@ const MISSED_ALT_STEP = 100
 
 export function LandingWindow() {
   const { landing, setLandingData } = usePerformanceStore()
+  const [editingMissed, setEditingMissed] = useState(false)
   const missedRef = useRef<HTMLInputElement>(null)
+
+  useCloseOnEscape()
 
   useEffect(() => {
     getCurrentWindow()
@@ -40,16 +43,8 @@ export function LandingWindow() {
     emit("landing-updated", { ...landing, [name]: value })
   }
 
-  const handleNumberInput = (e: React.ChangeEvent<HTMLInputElement>) => {
-    handleChange(e.target.name, Number(e.target.value))
-  }
-
   const handleSelectChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     handleChange(e.target.name, e.target.value)
-  }
-
-  const handleCheckboxChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    handleChange(e.target.name, e.target.checked)
   }
 
   // Rounds too, so a typed 3550 steps to 3500 or 3600
@@ -59,26 +54,21 @@ export function LandingWindow() {
     handleChange("missedAltitude", Math.max(MISSED_ALT_MIN, Math.min(MISSED_ALT_MAX, next)))
   }
 
-  const labelRow = "flex items-center gap-1 h-4"
+  // A half-typed altitude is not a mistake yet
+  const missedInvalid =
+    landing.missedAltitude > MISSED_ALT_MAX || (!editingMissed && landing.missedAltitude < MISSED_ALT_MIN)
 
   return (
-    <div className="h-screen bg-black text-white p-3 flex flex-col gap-3">
-      {/* Flaps + Missed Approach */}
-      <div className="grid grid-cols-2 gap-2">
-        <div className="space-y-1">
-          <Label htmlFor="flaps" className="text-[10px] font-mono text-cyan-400 uppercase tracking-widest">
-            Flaps
-          </Label>
-          <select id="flaps" name="flaps" value={landing.flaps} onChange={handleSelectChange} className={SELECT_CLS}>
+    <main className="flex h-screen flex-col gap-2.5 bg-background p-3.5 text-foreground">
+      <div className="grid grid-cols-2 gap-2.5">
+        <PlanField id="flaps" label="Flaps">
+          <NativeSelect id="flaps" name="flaps" value={landing.flaps} onChange={handleSelectChange}>
             <option value="3">3</option>
             <option value="Full">Full</option>
-          </select>
-        </div>
+          </NativeSelect>
+        </PlanField>
 
-        <div className="space-y-1">
-          <Label htmlFor="missedAltitude" className="text-[10px] font-mono text-cyan-400 uppercase tracking-widest">
-            Missed App (ft)
-          </Label>
+        <PlanField id="missedAltitude" label="Missed approach (ft)">
           <Input
             ref={missedRef}
             type="number"
@@ -86,118 +76,55 @@ export function LandingWindow() {
             max={MISSED_ALT_MAX}
             id="missedAltitude"
             name="missedAltitude"
-            value={landing.missedAltitude}
-            onChange={handleNumberInput}
+            value={landing.missedAltitude || ""}
+            onChange={(e) => handleChange("missedAltitude", Number(e.target.value))}
+            onFocus={() => setEditingMissed(true)}
+            onBlur={() => setEditingMissed(false)}
             onWheel={(e) => handleMissedWheel(e.deltaY)}
-            className="h-8 bg-slate-900/50 border-slate-600 text-white text-xs font-mono text-center px-1 focus-visible:ring-cyan-500"
-            placeholder="4000"
+            aria-invalid={missedInvalid}
+            aria-describedby="missed-warning"
+            className="font-semibold tabular-nums"
+            placeholder="–"
           />
-        </div>
-      </div>
+        </PlanField>
 
-      {/* Anti Ice + APU Start */}
-      <div className="grid grid-cols-2 gap-2">
-        <div className="space-y-1">
-          <div className={labelRow}>
-            <Label htmlFor="antiIce" className="text-[10px] font-mono text-cyan-400 uppercase tracking-widest">
-              Anti Ice
-            </Label>
-
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Info className="w-3 h-3 text-slate-400 cursor-help" />
-                </TooltipTrigger>
-                <TooltipContent className="text-xs max-w-[200px]">
-                  Will leave Flaps down on "After Landing" flow if Anti Ice is used
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
-          </div>
-
-          <select
-            id="antiIce"
-            name="antiIce"
-            value={landing.antiIce}
-            onChange={handleSelectChange}
-            className={SELECT_CLS}
-          >
+        <PlanField id="antiIce" label="Anti ice" hint="With ENG, the After Landing flow leaves the flaps down.">
+          <NativeSelect id="antiIce" name="antiIce" value={landing.antiIce} onChange={handleSelectChange}>
             <option value="off">OFF</option>
             <option value="oneng">ENG</option>
-          </select>
-        </div>
+          </NativeSelect>
+        </PlanField>
 
-        <div className="space-y-1">
-          <div className={labelRow}>
-            <Label htmlFor="apuStart" className="text-[10px] font-mono text-cyan-400 uppercase tracking-widest">
-              APU
-            </Label>
-
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Info className="w-3 h-3 text-slate-400 cursor-help" />
-                </TooltipTrigger>
-                <TooltipContent className="text-xs max-w-[200px]">
-                  Will start the APU on "After Landing" flow if set to "Auto"
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
-          </div>
-
-          <select
-            id="apuStart"
-            name="apuStart"
-            value={landing.apuStart}
-            onChange={handleSelectChange}
-            className={SELECT_CLS}
-          >
+        <PlanField id="apuStart" label="APU" hint="With Auto, the FO starts the APU in the After Landing flow.">
+          <NativeSelect id="apuStart" name="apuStart" value={landing.apuStart} onChange={handleSelectChange}>
             <option value="auto">Auto</option>
             <option value="manual">Manual</option>
-          </select>
-        </div>
+          </NativeSelect>
+        </PlanField>
       </div>
 
-      {/* SEL LS Checkbox */}
-      <div className="flex flex-col items-center gap-1">
-        <div className="flex items-center gap-1">
-          <Label
-            htmlFor="selLs"
-            className="text-xs font-mono text-cyan-400 uppercase tracking-widest cursor-pointer select-none"
-          >
-            SEL LS?
-          </Label>
-
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Info className="w-3 h-3 text-slate-400 cursor-help" />
-              </TooltipTrigger>
-              <TooltipContent className="text-xs max-w-[200px]">
-                This tells the FO whether to select the LS button. Deselect it when flying an RNP AR approach, for
-                example.
-              </TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
-        </div>
-
-        <div className="flex items-center justify-center h-8">
-          <input
-            type="checkbox"
-            id="selLs"
-            name="ls"
-            checked={Boolean(landing.ls)}
-            onChange={handleCheckboxChange}
-            className="w-4 h-4 rounded border-slate-600 bg-slate-900/50 accent-cyan-500 cursor-pointer"
-          />
-        </div>
+      <div className="flex h-6 items-center">
+        <Checkbox
+          id="selLs"
+          checked={Boolean(landing.ls)}
+          onCheckedChange={(checked) => handleChange("ls", checked === true)}
+        />
+        <Label htmlFor="selLs" className="cursor-pointer py-1 pl-2 pr-1 font-normal">
+          Select LS
+        </Label>
+        <InfoHint
+          label="Select LS"
+          text="Whether the FO selects the LS button. Deselect it for an RNP AR approach, for example."
+        />
       </div>
-      <Button
-        onClick={() => getCurrentWindow().close()}
-        className="w-full h-8 bg-cyan-700 hover:bg-cyan-800 text-white font-semibold text-sm mt-3"
-      >
-        Ok
+
+      <p id="missed-warning" aria-live="polite" className="h-4 text-[13px] leading-4 text-danger">
+        {missedInvalid && `Missed approach: expected ${MISSED_ALT_MIN} to ${MISSED_ALT_MAX} ft.`}
+      </p>
+
+      <Button onClick={() => getCurrentWindow().close()} className="mt-auto w-full">
+        Close
       </Button>
-    </div>
+    </main>
   )
 }

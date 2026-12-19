@@ -210,7 +210,9 @@ type DeviationCall = "speed" | "sinkRate" | "bank" | "pitch" | "loc" | "glide"
 const DEVIATION_MIN_RA = 50
 const DEVIATION_MAX_RA = 1000
 const DEVIATION_REARM_MS = 5000
-const DOTS_LIMIT = 0.5
+const LOC_DOTS_LIMIT = 0.5
+// Half a dot is called on every small wobble of the diamond
+const GLIDE_DOTS_LIMIT = 1
 
 const DEVIATION_SOUNDS: Record<DeviationCall, string> = {
   speed: "speed.ogg",
@@ -230,8 +232,8 @@ function exceededDeviations(t: Telemetry): Record<DeviationCall, boolean> {
     sinkRate: t.vs < -1000,
     bank: Math.abs(t.bankDegrees) > 6,
     pitch: pitchUp > 10 || pitchUp < 0,
-    loc: lsValid && Math.abs(t.locDeviation) > DOTS_LIMIT,
-    glide: lsValid && Math.abs(t.glideDeviation) > DOTS_LIMIT
+    loc: lsValid && Math.abs(t.locDeviation) > LOC_DOTS_LIMIT,
+    glide: lsValid && Math.abs(t.glideDeviation) > GLIDE_DOTS_LIMIT
   }
 }
 
@@ -406,7 +408,7 @@ export function useCallouts(vrSpeed: number) {
       sp.calledThrustSet = true
     }
 
-    if (t.onGround && p.cabinIsReady === 0 && cabinIsReady === 1) {
+    if (p.cabinIsReady === 0 && cabinIsReady === 1) {
       playSound("cabin_ready.ogg")
     }
 

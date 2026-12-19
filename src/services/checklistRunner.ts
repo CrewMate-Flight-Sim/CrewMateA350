@@ -1,9 +1,9 @@
 import { listen } from "@tauri-apps/api/event"
 
-import { simvarGet } from "@/API/simvarApi"
+import { readSimvar } from "@/API/simvarApi"
 import { delay } from "@/lib/utils"
 import { getChecklistById } from "@/services/checklistLoader"
-import { playSound, playSoundSequence, waitForSoundFinished } from "@/services/playSounds"
+import { playSound, playSoundAndWait, playSoundSequence, waitForSoundFinished } from "@/services/playSounds"
 import { useChecklistStore } from "@/store/checklistStore"
 import { usePerformanceStore } from "@/store/performanceStore"
 import { useSettingsStore } from "@/store/settingsStore"
@@ -15,26 +15,11 @@ import type { Check, ChecklistItem, ValidationRule } from "@/types/checklist"
 // Constants
 // ---------------------------------------------------------------------------
 
-const SIMVAR = { READ_RETRIES: 5, READ_RETRY_DELAY: 150 }
 const SILENT_COMPLETION_DELAY_MS = 2000
 const AUTO_CHECK_RETRY_DELAY = 2000
 
 const NUMBER_WORD_PATTERN = `(?:zero|one|two|three|four|five|six|seven|eight|nine|niner|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand)`
 const NUMBER_WORDS_RE = new RegExp(`\\b${NUMBER_WORD_PATTERN}(?:[\\s-]+${NUMBER_WORD_PATTERN}){0,3}\\b`, "i")
-
-// ---------------------------------------------------------------------------
-// Utilities
-// ---------------------------------------------------------------------------
-
-async function playSyncSound(soundFile: string): Promise<void> {
-  await waitForSoundFinished()
-  await playSound(soundFile)
-  await waitForSoundFinished()
-}
-
-function checkAbort(signal: AbortSignal): void {
-  if (signal.aborted) throw new Error("Checklist aborted")
-}
 
 // ---------------------------------------------------------------------------
 // Speech input
@@ -90,23 +75,9 @@ function getStoreValue(storePath: string): string | undefined {
 }
 
 async function readSimVar(expression: string): Promise<number | null> {
-  for (let attempt = 0; attempt < SIMVAR.READ_RETRIES; attempt++) {
-    try {
-      const value = await simvarGet(expression)
-      if (value !== null) {
-        console.log(
-          `[ChecklistRunner] readSimVar("${expression}") → ${value}${attempt > 0 ? ` (attempt ${attempt + 1})` : ""}`
-        )
-        return value
-      }
-    } catch (err) {
-      console.warn(`[ChecklistRunner] Failed to read simvar "${expression}":`, err)
-      return null
-    }
-    await delay(SIMVAR.READ_RETRY_DELAY)
-  }
-  console.warn(`[ChecklistRunner] readSimVar("${expression}") → null after retries`)
-  return null
+  const value = await readSimvar(expression)
+  console.log(`[ChecklistRunner] readSimVar("${expression}") → ${value}`)
+  return value
 }
 
 // ---------------------------------------------------------------------------
@@ -128,7 +99,7 @@ async function runChecks(checks: Check[], signal: AbortSignal): Promise<boolean>
 
     if (check.type === "simvar") {
       const raw = await readSimVar(check.var!)
-      checkAbort(signal)
+      signal.throwIfAborted()
 
       let expected: number | null = null
       if (typeof check.expected === "boolean") {
@@ -251,16 +222,15 @@ class ChecklistRunner {
         }
       } else {
         await this.runItems(checklist.items, signal)
-        await playSyncSound(checklist.completion)
+        await playSoundAndWait(checklist.completion)
         store.setExecutionState("completed")
         this.onChecklistCompleted(checklist.id)
       }
     } catch (err) {
-      const message = String(err)
-      if (message.includes("aborted")) {
+      if (signal.aborted) {
         store.setExecutionState("aborted")
       } else {
-        store.setError(message)
+        store.setError(String(err))
       }
     } finally {
       this.abortController = null
@@ -272,11 +242,11 @@ class ChecklistRunner {
   private async runSilentItems(items: ChecklistItem[], signal: AbortSignal): Promise<boolean> {
     let allPassed = true
     for (let i = 0; i < items.length; i++) {
-      checkAbort(signal)
+      signal.throwIfAborted()
       useChecklistStore.getState().setStepIndex(i)
       const passed = await this.runSilentItem(items[i], i, signal)
       if (!passed) allPassed = false
-      checkAbort(signal)
+      signal.throwIfAborted()
     }
     return allPassed
   }
@@ -284,14 +254,14 @@ class ChecklistRunner {
   private async runSilentItem(item: ChecklistItem, index: number, signal: AbortSignal): Promise<boolean> {
     const { setStepStatus } = useChecklistStore.getState()
     setStepStatus(index, "active")
-    checkAbort(signal)
+    signal.throwIfAborted()
 
     if (item.validations?.length) {
       // Empty spoken string — silent mode has no speech, only always/store conditions apply
       const rule = await findPassingRule(item.validations, "", signal)
 
       if (!rule) {
-        if (item.incorrect) await playSyncSound(item.incorrect)
+        if (item.incorrect) await playSoundAndWait(item.incorrect)
         setStepStatus(index, "failed")
         return false
       }
@@ -312,10 +282,10 @@ class ChecklistRunner {
 
   private async runItems(items: ChecklistItem[], signal: AbortSignal): Promise<void> {
     for (let i = 0; i < items.length; i++) {
-      checkAbort(signal)
+      signal.throwIfAborted()
       useChecklistStore.getState().setStepIndex(i)
       await this.executeItem(items[i], i, signal)
-      checkAbort(signal)
+      signal.throwIfAborted()
     }
   }
 
@@ -333,7 +303,7 @@ class ChecklistRunner {
     if (aborted) return // status left as "active"; execution is stopping anyway
 
     if (item.copilot_response) {
-      await playSyncSound(item.copilot_response)
+      await playSoundAndWait(item.copilot_response)
     }
 
     setStepStatus(index, "complete")
@@ -346,13 +316,13 @@ class ChecklistRunner {
 
     let called = false
     while (true) {
-      checkAbort(signal)
+      signal.throwIfAborted()
       if (await findPassingRule(item.validations, "", signal)) break
 
       // Said once, then waits for the switch
       if (!called) {
         called = true
-        if (item.incorrect) await playSyncSound(item.incorrect)
+        if (item.incorrect) await playSoundAndWait(item.incorrect)
       }
 
       if (!useSettingsStore.getState().holdOnIncorrect) break
@@ -369,25 +339,25 @@ class ChecklistRunner {
     const hold = () => useSettingsStore.getState().holdOnIncorrect
 
     while (true) {
-      checkAbort(signal)
-      await playSyncSound(item.challenge!)
-      checkAbort(signal)
+      signal.throwIfAborted()
+      await playSoundAndWait(item.challenge!)
+      signal.throwIfAborted()
 
       const spoken = await this.waitForValidResponse(item, responseList, signal)
       if (spoken === null) return true // aborted
-      checkAbort(signal)
+      signal.throwIfAborted()
 
       if (item.validations?.length) {
         const rule = await findPassingRule(item.validations, spoken, signal)
 
         if (!rule) {
-          await playSyncSound(item.incorrect ?? "are_you_sure.ogg")
+          await playSoundAndWait(item.incorrect ?? "are_you_sure.ogg")
           if (hold()) continue
           else break
         }
 
         if (rule.copilot_response) {
-          await playSyncSound(rule.copilot_response)
+          await playSoundAndWait(rule.copilot_response)
         }
       }
 
@@ -487,7 +457,7 @@ class ChecklistRunner {
 
     // No runway set, or one we can't read back - still acknowledge the item
     if (!match) {
-      await playSyncSound("confirmed.ogg")
+      await playSoundAndWait("confirmed.ogg")
       return
     }
 

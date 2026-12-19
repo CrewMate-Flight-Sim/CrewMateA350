@@ -29,38 +29,38 @@
     },
     {
       "label": "Right STBY Pump",
-      "read": "(L:INI_OUTER_TANK_RIGHT)",
-      "on": "0 (>L:INI_OUTER_TANK_RIGHT)",
+      "read": "(L:INI_FUEL_PUMP_STBY_RIGHT)",
+      "on": "0 (>L:INI_FUEL_PUMP_STBY_RIGHT)",
       "expect": 0
     },
     {
       "label": "Right Main Pump",
-      "read": "(L:INI_INNER_TANK_RIGHT)",
-      "on": "0 (>L:INI_INNER_TANK_RIGHT)",
+      "read": "(L:INI_FUEL_PUMP_MAIN_RIGHT)",
+      "on": "0 (>L:INI_FUEL_PUMP_MAIN_RIGHT)",
       "expect": 0
     },
     {
       "label": "Right center Pump",
-      "read": "(L:INI_CENTER_TANK_RIGHT)",
-      "on": "0 (>L:INI_CENTER_TANK_RIGHT)",
+      "read": "(L:INI_FUEL_PUMP_R_CENTER)",
+      "on": "0 (>L:INI_FUEL_PUMP_R_CENTER)",
       "expect": 0
     },
     {
       "label": "Left center Pump",
-      "read": "(L:INI_CENTER_TANK_LEFT)",
-      "on": "0 (>L:INI_CENTER_TANK_LEFT)",
+      "read": "(L:INI_FUEL_PUMP_L_CENTER)",
+      "on": "0 (>L:INI_FUEL_PUMP_L_CENTER)",
       "expect": 0
     },
     {
       "label": "Left STBY Pump",
-      "read": "(L:INI_INNER_TANK_LEFT)",
-      "on": "0 (>L:INI_INNER_TANK_LEFT)",
+      "read": "(L:INI_FUEL_PUMP_STBY_LEFT)",
+      "on": "0 (>L:INI_FUEL_PUMP_STBY_LEFT)",
       "expect": 0
     },
     {
       "label": "Left Main Pump",
-      "read": "(L:INI_OUTER_TANK_LEFT)",
-      "on": "0 (>L:INI_OUTER_TANK_LEFT)",
+      "read": "(L:INI_FUEL_PUMP_MAIN_LEFT)",
+      "on": "0 (>L:INI_FUEL_PUMP_MAIN_LEFT)",
       "expect": 0
     },
     {

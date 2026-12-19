@@ -22,7 +22,7 @@ CSS = ROOT / "Manual" / "manual-print.css"
 # Bundled with the app (see bundle.resources in tauri.conf.json), so the
 # build output lives under src-tauri like the other shipped artefacts.
 OUT = ROOT / "src-tauri" / "Manual" / "CrewmateA350-User-Manual.pdf"
-TITLE = "CrewmateA350 — User Manual"
+TITLE = "CrewMate A350 — User Manual"
 PORT = 9333
 
 BROWSERS = [
@@ -53,7 +53,11 @@ def data_uri(path: Path) -> str:
             from PIL import Image
 
             buf = io.BytesIO()
-            Image.open(path).convert("RGB").quantize(colors=256).save(buf, "PNG", optimize=True)
+            image = Image.open(path).convert("RGBA")
+            # Transparent areas turn black without the white page behind them
+            page = Image.new("RGBA", image.size, "white")
+            page.alpha_composite(image)
+            page.convert("RGB").quantize(colors=256).save(buf, "PNG", optimize=True)
             if buf.tell() < len(raw):
                 raw = buf.getvalue()
         except Exception:

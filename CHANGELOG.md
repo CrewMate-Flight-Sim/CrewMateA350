@@ -1,5 +1,31 @@
 # Changelog
 
+## [1.2.0] - 2026-12-19
+
+- Added support for the iniBuilds A350 V2. If you fly the earlier A350, stay on [CrewMate 1.1.2](https://github.com/CrewMate-Flight-Sim/CrewMateA350/releases/tag/crewmateinia350-v1.1.2), which is no longer maintained - @marxio09dio
+- Talking to ATC in another app could trigger the FO - a new Hold to mute button in Settings mutes the mic while held, and can be the same button as your ATC talk key - @marxio09dio
+- Opening Settings with a specific microphone selected restarted the speech engine, so the FO missed anything said at that moment - it now keeps listening - @marxio09dio
+- The main window was hard to read at a glance - it now shows in a word whether the FO can hear you, the current flow or checklist item with its progress, and what you can say - @marxio09dio
+- A flow could end with steps that never took effect and say nothing - the main window now lists them and offers to run the flow again - @marxio09dio
+- The engine shutdown flows could be started in flight - the FO now refuses them until the aircraft is on the ground - @marxio09dio
+- Settings needed scrolling to reach Close - everything now fits, and a Manual button opens the installed user manual - @marxio09dio
+- Esc did nothing in Settings and the plan windows - it now closes them - @marxio09dio
+- Voice Sensitivity worked the opposite way its name suggests - it is now called Required confidence and behaves as before - @marxio09dio
+- The Takeoff Plan accepted speeds like 16 or a V1 above VR without a word - it now warns about them, and an empty speed stays empty instead of showing 0 - @marxio09dio
+- "Set go around altitude" dialed 0 when the missed approach altitude in the Landing Plan was empty - the FO now leaves the dial alone - @marxio09dio
+- The FO ignored commands while outside or during a checklist without saying why - the main window now shows the reason - @marxio09dio
+- The preflight countdown could not be stopped - it now has a Stop button - @marxio09dio
+- "You can say" showed phrases like "flaps X" - it now shows the next flap setting and the engine number - @marxio09dio
+- Keep on top was forgotten when CrewMate closed - it is now remembered - @marxio09dio
+- Checklists now follow the A350 V2 electronic checklists, with Signs checked in Cockpit Preparation, Taxi and Landing - @marxio09dio
+- Takeoff flaps are now entered in the Takeoff Plan, because the A350 V2 no longer shares the FMS setting - @marxio09dio
+- The shutdown flow now uses the A350 V2 fuel pump switches - @marxio09dio
+- The oxygen mask test in Cockpit Preparation now works with the A350 V2 mask box - @marxio09dio
+- TCAS setting in the flows is adapted to the A350 V2 transponder - @marxio09dio
+- The FO now also says "cabin ready" in the descent, when the cabin reports ready for landing - @marxio09dio
+- The FO called "glide" on small glideslope deviations - the call now comes above 1 dot - @marxio09dio
+- The flight controls check gave no hint of the order the FO expects - the main window now shows the next position to move to - @marxio09dio
+
 ## [1.1.2] - 2026-11-12
 
 - Dome light went off at the end of the After Start flow - the FO now turns it off on "clear left" - @marxio09dio

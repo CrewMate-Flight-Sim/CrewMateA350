@@ -3,7 +3,7 @@
   "name": "Taxi",
   "steps": [
     {
-      "label": "Controls check start",
+      "label": "FO takes the controls",
       "read": "(L:INI_PREFERRED_SEAT)",
       "on": "1 (>L:INI_PREFERRED_SEAT)",
       "expect": 1,
@@ -52,7 +52,7 @@
       "wait_ms": 1500
     },
     {
-      "label": "Controls check end",
+      "label": "FO hands the controls back",
       "read": "(L:INI_PREFERRED_SEAT)",
       "on": "0 (>L:INI_PREFERRED_SEAT)",
       "expect": 0,

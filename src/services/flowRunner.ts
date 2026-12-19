@@ -1,8 +1,8 @@
-import { simvarGet, simvarSet } from "@/API/simvarApi"
+import { readSimvar, simvarSet } from "@/API/simvarApi"
 import { delay } from "@/lib/utils"
 import { moveFlapsLever } from "@/services/flapsLever"
 import { getFlowById, resolveFlow } from "@/services/flowLoader"
-import { playSound, waitForSoundFinished } from "@/services/playSounds"
+import { playSound, playSoundAndWait } from "@/services/playSounds"
 import { useFlowStore } from "@/store/flowStore"
 import { usePerformanceStore } from "@/store/performanceStore"
 import { useSettingsStore } from "@/store/settingsStore"
@@ -16,11 +16,11 @@ import type { Flow, FlowStep, FlowConditionValue } from "@/types/flow"
 // ---------------------------------------------------------------------------
 
 const STEP_DELAY = { MIN: 500, MAX: 1500 }
-const SIMVAR = { READ_RETRIES: 5, READ_RETRY_DELAY: 150 }
 const STEP_VERIFY = { RETRIES: 5, DELAY: 300 }
 const DRIVE = { POLL_INTERVAL: 100, DEFAULT_TIMEOUT: 20000 }
 
 const BLOCKED_FLOWS = new Set(["shutdown_eng1", "shutdown_eng2"])
+const ENGINE_SHUTDOWN_FLOWS = new Set([...BLOCKED_FLOWS, "shutdown"])
 const FUZZY_EPS = 0.5
 
 // ---------------------------------------------------------------------------
@@ -34,20 +34,6 @@ const toNumber = (v: number | string) => (typeof v === "string" ? parseFloat(v) 
 // ---------------------------------------------------------------------------
 // SimVar I/O
 // ---------------------------------------------------------------------------
-
-async function readSimvar(expression: string): Promise<number | null> {
-  for (let attempt = 0; attempt < SIMVAR.READ_RETRIES; attempt++) {
-    try {
-      const value = await simvarGet(expression)
-      if (value !== null) return value
-    } catch (err) {
-      console.warn(`[FlowRunner] Failed to read "${expression}":`, err)
-      return null
-    }
-    await delay(SIMVAR.READ_RETRY_DELAY)
-  }
-  return null
-}
 
 async function writeSimvar(expression: string): Promise<void> {
   try {
@@ -218,10 +204,15 @@ class FlowRunner {
 
   private async checkPreconditions(flowId: string): Promise<string | null> {
     const settings = useSettingsStore.getState()
+    const { telemetry } = useTelemetryStore.getState()
+
+    if (telemetry && telemetry.onGround < 0.5 && ENGINE_SHUTDOWN_FLOWS.has(flowId)) {
+      return "The engines can't be shut down in flight."
+    }
 
     if (settings.postLandingShutdownEnabled && this.postLandingTimer.isActive && BLOCKED_FLOWS.has(flowId)) {
       await playSound("five_minutes_not_passed.ogg")
-      return `Cannot start ${flowId} flow - post-landing timer is still running`
+      return "The engines are still cooling down after landing."
     }
 
     return null
@@ -251,10 +242,13 @@ class FlowRunner {
     // Scenario 2 Check: Blocks flow & plays sound if timer is running
     const preconditionError = await this.checkPreconditions(flowId)
     if (preconditionError) {
+      // No current flow tells the status panel that this one never started
+      store.reset()
+      store.setError(preconditionError)
       return
     }
 
-    const flow: Flow = await resolveFlow(rawFlow)
+    const flow: Flow = resolveFlow(rawFlow)
     store.setFlow(flow)
     store.setExecutionState("running")
 
@@ -288,7 +282,7 @@ class FlowRunner {
     const lastIdx = flow.steps.length - 1
 
     for (let i = 0; i <= lastIdx; i++) {
-      this.checkAbort(signal)
+      signal.throwIfAborted()
       const step = flow.steps[i]
       setStepIndex(i)
       setStepStatus(i, "executing")
@@ -319,7 +313,7 @@ class FlowRunner {
     }
 
     const expectedValue = toNumber(step.expect)
-    // An unresolved target, like takeoff flaps with PERF TO not set up, gives the FO nothing to set
+    // An unresolved target, like takeoff flaps left empty in the Takeoff Plan, gives the FO nothing to set
     if (Number.isNaN(expectedValue)) {
       console.warn(`[FlowRunner] Step "${step.label}" has no target value, not executed`)
       setStepStatus(index, "failed")
@@ -328,7 +322,7 @@ class FlowRunner {
     }
 
     const currentValue = await readSimvar(step.read)
-    this.checkAbort(signal)
+    signal.throwIfAborted()
 
     console.log(`[FlowRunner] Step "${step.label}": read=${currentValue}, expect=${expectedValue}`)
 
@@ -340,7 +334,7 @@ class FlowRunner {
 
     if (step.flaps_lever) await moveFlapsLever(expectedValue)
     else await writeSimvar(step.on)
-    this.checkAbort(signal)
+    signal.throwIfAborted()
 
     await this.handlePostWrite(step, signal)
 
@@ -348,7 +342,7 @@ class FlowRunner {
       await this.abortableSleep(step.hold_ms, signal)
       const releaseExpr = step.release ?? step.on.replace(/^-?\d+\s+/, "0 ")
       await writeSimvar(releaseExpr)
-      this.checkAbort(signal)
+      signal.throwIfAborted()
     }
 
     if (step.skip_verify) {
@@ -371,7 +365,7 @@ class FlowRunner {
       value !== null && (step.until === "at_least" ? value >= target : value <= target)
 
     const startValue = await readSimvar(step.read)
-    this.checkAbort(signal)
+    signal.throwIfAborted()
     console.log(`[FlowRunner] Step "${step.label}": read=${startValue}, drive ${step.until} ${target}`)
 
     if (reached(startValue)) {
@@ -432,15 +426,20 @@ class FlowRunner {
     const { setStepStatus } = useFlowStore.getState()
     setStepStatus(index, "verifying")
 
+    // The aircraft copies some LVars (TCAS) back every frame and can overwrite the FO's write; held buttons must not be pressed twice
+    const canRewrite = step.on.includes("(>L:") && !step.hold_ms
+
     let verified = false
     for (let attempt = 0; attempt < STEP_VERIFY.RETRIES; attempt++) {
-      this.checkAbort(signal)
-      if (!step.skip_delay) await delay(STEP_VERIFY.DELAY)
+      signal.throwIfAborted()
+      // A quick step may check at once, but retries still give the sim time to report the new value
+      if (attempt > 0 || !step.skip_delay) await delay(STEP_VERIFY.DELAY)
       const newValue = await readSimvar(step.read)
       if (simvarMatchesExpected(newValue, expectedValue)) {
         verified = true
         break
       }
+      if (canRewrite && attempt < STEP_VERIFY.RETRIES - 1) await writeSimvar(step.on)
     }
 
     if (!verified) {
@@ -455,10 +454,8 @@ class FlowRunner {
   // ── Sound helpers ─────────────────────────────────────────────────────────
 
   private async playSyncSound(soundFile: string, signal?: AbortSignal): Promise<void> {
-    await waitForSoundFinished()
-    await playSound(soundFile)
-    await waitForSoundFinished()
-    if (signal) this.checkAbort(signal)
+    await playSoundAndWait(soundFile)
+    signal?.throwIfAborted()
   }
 
   private async playFlowStartSound(flow: Flow, signal: AbortSignal): Promise<void> {
@@ -479,13 +476,9 @@ class FlowRunner {
 
   // ── Abort / sleep helpers ─────────────────────────────────────────────────
 
-  private checkAbort(signal: AbortSignal): void {
-    if (signal.aborted) throw new Error("Flow aborted")
-  }
-
   private async abortableSleep(ms: number, signal: AbortSignal): Promise<void> {
     for (let elapsed = 0; elapsed < ms; elapsed += 100) {
-      this.checkAbort(signal)
+      signal.throwIfAborted()
       await delay(Math.min(100, ms - elapsed))
     }
   }
@@ -499,3 +492,17 @@ const runner = new FlowRunner()
 
 export const executeFlow = (flowId: string): Promise<void> => runner.execute(flowId)
 export const abortFlow = (): void => runner.abort()
+
+// Clears failed steps that have taken effect since, like spoilers armed once the speedbrake is stowed
+export async function recheckFailedSteps(): Promise<void> {
+  const { currentFlow, stepStatuses } = useFlowStore.getState()
+  if (!currentFlow) return
+
+  for (const [i, step] of currentFlow.steps.entries()) {
+    if (stepStatuses[i] !== "failed" || !simvarMatchesExpected(await readSimvar(step.read), step.expect)) continue
+    const now = useFlowStore.getState()
+    // A flow started during the read has its own steps
+    if (now.currentFlow !== currentFlow || now.executionState === "running") return
+    now.setStepStatus(i, "done")
+  }
+}

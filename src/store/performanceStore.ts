@@ -9,6 +9,7 @@ interface TakeoffData {
   thrustSetting?: string
   packs?: string
   antiIce?: string
+  flaps?: string
   runway: string
 }
 
@@ -36,6 +37,7 @@ const DEFAULT_TAKEOFF_DATA: TakeoffData = {
   thrustSetting: "toga",
   packs: "on",
   antiIce: "off",
+  flaps: "",
   runway: ""
 }
 

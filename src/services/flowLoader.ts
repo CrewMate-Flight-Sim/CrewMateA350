@@ -1,4 +1,3 @@
-import { simvarGet } from "@/API/simvarApi"
 import afterTakeoff from "@/data/flows/10_after_takeoff.json"
 import climbTenThousand from "@/data/flows/11_climb_ten_thousand_flow.json"
 import descTenThousand from "@/data/flows/12_desc_ten_thousand_flow.json"
@@ -21,11 +20,8 @@ import curtains_close from "@/data/flows/curtains_close.json"
 import curtains_open from "@/data/flows/curtains_open.json"
 import table_close from "@/data/flows/table_close.json"
 import table_open from "@/data/flows/table_open.json"
-import { delay } from "@/lib/utils"
 import { usePerformanceStore } from "@/store/performanceStore"
 import type { Flow, FlowStep } from "@/types/flow"
-
-const REREAD_DELAY_MS = 300
 
 export const ALL_FLOWS: Flow[] = [
   prelimCockpitPrep,
@@ -56,74 +52,45 @@ export function getFlowById(id: string): Flow | undefined {
   return ALL_FLOWS.find((f) => f.id === id)
 }
 
-async function getTemplateVars(): Promise<Record<string, string>> {
-  const { takeoff, landing } = usePerformanceStore.getState()
-  const vars: Record<string, string> = {}
+// A switch the flow sets from the plan: the write to make, and the value that confirms it
+function switchVars(name: string, lvar: string, on: boolean): Record<string, string> {
+  const value = on ? "1" : "0"
+  return { [`${name}_cmd`]: `${value} (>L:${lvar})`, [`${name}_expect`]: value }
+}
 
-  // The FMS PERF TO flaps since iniBuilds 1.2.6: 5 → flaps 1, 2 → flaps 2, 3 → flaps 3
-  const TO_FLAPS_MAP: Record<number, string> = { 5: "1", 2: "2", 3: "3" }
-  try {
-    let toFlapsConf = await simvarGet("(L:TO_FLAPS_CONF)")
-    // The first read of a variable only registers it and comes back empty
-    if (toFlapsConf === null) {
-      await delay(REREAD_DELAY_MS)
-      toFlapsConf = await simvarGet("(L:TO_FLAPS_CONF)")
-    }
-    vars["flaps"] = toFlapsConf !== null ? (TO_FLAPS_MAP[toFlapsConf] ?? "") : ""
-  } catch {
-    vars["flaps"] = ""
-  }
+function getTemplateVars(): Record<string, string> {
+  const { takeoff, landing } = usePerformanceStore.getState()
 
   // With APU TO PACK the packs stay on and run on APU bleed
   const packsOn = takeoff.packs !== "off"
   const apuPacks = takeoff.packs === "apu"
-  vars["pack1_cmd"] = packsOn ? "1 (>L:INI_AIR_PACK1_BUTTON)" : "0 (>L:INI_AIR_PACK1_BUTTON)"
-  vars["pack2_cmd"] = packsOn ? "1 (>L:INI_AIR_PACK2_BUTTON)" : "0 (>L:INI_AIR_PACK2_BUTTON)"
-  vars["pack1_expect"] = packsOn ? "1" : "0"
-  vars["pack2_expect"] = packsOn ? "1" : "0"
-  vars["apu_bleed_cmd"] = apuPacks ? "1 (>L:INI_AIR_BLEED_APU)" : "0 (>L:INI_AIR_BLEED_APU)"
-  vars["apu_bleed_expect"] = apuPacks ? "1" : "0"
 
   const antiIce = takeoff.antiIce ?? "off"
   const engAntiIce = antiIce === "oneng" || antiIce === "onengwing"
   const wingAntiIce = antiIce === "onengwing"
+  const landingAntiIce = (landing.antiIce ?? "off") === "oneng"
+  const landingLs = landing.ls === true
 
-  vars["anti_ice_eng1_cmd"] = engAntiIce ? "1 (>L:INI_ENG_ANTI_ICE1_STATE)" : "0 (>L:INI_ENG_ANTI_ICE1_STATE)"
-  vars["anti_ice_eng2_cmd"] = engAntiIce ? "1 (>L:INI_ENG_ANTI_ICE2_STATE)" : "0 (>L:INI_ENG_ANTI_ICE2_STATE)"
-  vars["anti_ice_wing_cmd"] = wingAntiIce ? "1 (>L:INI_WING_ANTI_ICE1_STATE)" : "0 (>L:INI_WING_ANTI_ICE1_STATE)"
-  vars["anti_ice_eng1_expect"] = engAntiIce ? "1" : "0"
-  vars["anti_ice_eng2_expect"] = engAntiIce ? "1" : "0"
-  vars["anti_ice_wing_expect"] = wingAntiIce ? "1" : "0"
-
-  const landingAntiIceOn = (landing.antiIce ?? "off") === "oneng"
-  vars["landing_anti_ice_eng1_cmd"] = landingAntiIceOn
-    ? "1 (>L:INI_ENG_ANTI_ICE1_STATE)"
-    : "0 (>L:INI_ENG_ANTI_ICE1_STATE)"
-  vars["landing_anti_ice_eng2_cmd"] = landingAntiIceOn
-    ? "1 (>L:INI_ENG_ANTI_ICE2_STATE)"
-    : "0 (>L:INI_ENG_ANTI_ICE2_STATE)"
-  vars["landing_anti_ice_eng1_expect"] = landingAntiIceOn ? "1" : "0"
-  vars["landing_anti_ice_eng2_expect"] = landingAntiIceOn ? "1" : "0"
-
-  const landingLSonoff = (landing.ls ?? false) === true
-  vars["landing_ls_on"] = landingLSonoff ? "1 (>L:INI_LS_FO)" : "0 (>L:INI_LS_FO)"
-  vars["landing_ls_expect"] = landingLSonoff ? "1" : "0"
-
-  const landFlapsMap: Record<string, string> = {
-    "3": "3",
-    Full: "4"
+  return {
+    // From the plan: the A350 V2 has no variable that follows the FMS takeoff flaps
+    flaps: takeoff.flaps ?? "",
+    ...switchVars("pack1", "INI_AIR_PACK1_BUTTON", packsOn),
+    ...switchVars("pack2", "INI_AIR_PACK2_BUTTON", packsOn),
+    ...switchVars("apu_bleed", "INI_AIR_BLEED_APU", apuPacks),
+    ...switchVars("anti_ice_eng1", "INI_ENG_ANTI_ICE1_STATE", engAntiIce),
+    ...switchVars("anti_ice_eng2", "INI_ENG_ANTI_ICE2_STATE", engAntiIce),
+    ...switchVars("anti_ice_wing", "INI_WING_ANTI_ICE1_STATE", wingAntiIce),
+    ...switchVars("landing_anti_ice_eng1", "INI_ENG_ANTI_ICE1_STATE", landingAntiIce),
+    ...switchVars("landing_anti_ice_eng2", "INI_ENG_ANTI_ICE2_STATE", landingAntiIce),
+    ...switchVars("landing_ls", "INI_LS_FO", landingLs)
   }
-  vars["landing_flaps"] = landFlapsMap[landing.flaps] ?? "5"
-
-  return vars
 }
 
 function resolveString(str: string, vars: Record<string, string>): string {
   return str.replace(/\{(\w+)\}/g, (match, key: string) => vars[key] ?? match)
 }
 
-async function resolveStep(step: FlowStep, vars?: Record<string, string>): Promise<FlowStep> {
-  const templateVars = vars ?? (await getTemplateVars())
+function resolveStep(step: FlowStep, templateVars: Record<string, string>): FlowStep {
   const resolvedOnlyIf = step.only_if
     ? {
         ...step.only_if,
@@ -147,10 +114,10 @@ async function resolveStep(step: FlowStep, vars?: Record<string, string>): Promi
   }
 }
 
-export async function resolveFlow(flow: Flow): Promise<Flow> {
-  const vars = await getTemplateVars()
+export function resolveFlow(flow: Flow): Flow {
+  const vars = getTemplateVars()
   return {
     ...flow,
-    steps: await Promise.all(flow.steps.map((s) => resolveStep(s, vars)))
+    steps: flow.steps.map((s) => resolveStep(s, vars))
   }
 }

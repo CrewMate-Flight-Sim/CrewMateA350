@@ -38,6 +38,13 @@ export const waitForSoundFinished = async (): Promise<void> => {
   while (await isSoundPlaying()) await delay(SOUND_POLL_INTERVAL_MS)
 }
 
+// Waits for anything already playing, so the line is never cut off or talked over
+export const playSoundAndWait = async (filename: string): Promise<void> => {
+  await waitForSoundFinished()
+  await playSound(filename)
+  await waitForSoundFinished()
+}
+
 /// Play a list of sound files back-to-back (silence-trimmed, gapless).
 export const playSoundSequence = async (filenames: string[], options?: PlaySoundOptions) => {
   try {

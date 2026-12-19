@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from "react"
+import { useMemo } from "react"
 
 import { getDisplayResponses } from "@/services/checklistResponseHelper"
 import { resolveVoiceHints } from "@/services/voiceHintResolver"
@@ -19,24 +19,12 @@ export function useVoiceHints({ voiceEnabled, connected }: UseVoiceHintsOptions)
   const telemetry = useTelemetryStore((s) => s.telemetry)
   const lastCl = useVoiceHintProgressStore((s) => s.lastCompletedChecklistId)
   const lastFl = useVoiceHintProgressStore((s) => s.lastCompletedFlowId)
-  const onAirborneTransition = useVoiceHintProgressStore((s) => s.onAirborneTransition)
   const preflightTimerRunning = usePreflightTimerStore((s) => s.isRunning)
 
   const currentChecklist = useChecklistStore((s) => s.currentChecklist)
   const currentStepIndex = useChecklistStore((s) => s.currentStepIndex)
   const executionState = useChecklistStore((s) => s.executionState)
   const groundEngineerActive = useGroundEngineerStore((s) => s.isActive)
-
-  const prevGroundedRef = useRef<boolean | null>(null)
-
-  useEffect(() => {
-    if (!connected || !telemetry) return
-    const grounded = telemetry.onGround > 0.5
-    if (prevGroundedRef.current === true && !grounded) {
-      onAirborneTransition()
-    }
-    prevGroundedRef.current = grounded
-  }, [connected, telemetry, onAirborneTransition])
 
   return useMemo(() => {
     if (!voiceEnabled || !connected) return null

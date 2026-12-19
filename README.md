@@ -34,7 +34,7 @@
 ## Requirements
 
 - Microsoft Flight Simulator 2020 or 2024
-- Inibuilds A350
+- iniBuilds A350 V2 (for the earlier A350, use [CrewMate 1.1.2](https://github.com/CrewMate-Flight-Sim/CrewMateA350/releases/tag/crewmateinia350-v1.1.2), which is no longer maintained)
 
 ## Voice Commands (Examples)
 

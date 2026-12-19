@@ -1,5 +1,6 @@
 import { invoke } from "@tauri-apps/api/core"
 import { emit, listen } from "@tauri-apps/api/event"
+import { getCurrentWindow } from "@tauri-apps/api/window"
 import { create } from "zustand"
 import { persist } from "zustand/middleware"
 
@@ -14,6 +15,7 @@ interface SettingsStore {
   voiceMode: VoiceMode
   pttBinding: InputBinding | null
   micToggleBinding: InputBinding | null
+  holdMuteBinding: InputBinding | null
   soundPack: string
   geSoundPack: string
   soundVolume: number
@@ -24,10 +26,12 @@ interface SettingsStore {
   confidenceThreshold: number
   postLandingShutdownEnabled: boolean
   deviationCallsEnabled: boolean
+  alwaysOnTop: boolean
   setVoiceEnabled: (enabled: boolean) => void
   setVoiceMode: (mode: VoiceMode) => void
   setPttBinding: (binding: InputBinding | null) => void
   setMicToggleBinding: (binding: InputBinding | null) => void
+  setHoldMuteBinding: (binding: InputBinding | null) => void
   setSoundPack: (pack: string) => void
   setGeSoundPack: (pack: string) => void
   setSoundVolume: (volume: number) => void
@@ -38,6 +42,7 @@ interface SettingsStore {
   setConfidenceThreshold: (threshold: number) => void
   setPostLandingShutdownEnabled: (enabled: boolean) => void
   setDeviationCallsEnabled: (enabled: boolean) => void
+  setAlwaysOnTop: (enabled: boolean) => void
 }
 
 let isUpdatingFromEvent = false
@@ -49,8 +54,12 @@ const applyConfidenceThreshold = async (threshold: number) => {
   await invoke("set_confidence_threshold", { threshold: toEngineThreshold(threshold) })
 }
 
-const applyMicBindings = async (ptt: InputBinding | null, toggle: InputBinding | null) => {
-  await invoke("set_mic_bindings", { ptt, toggle })
+const applyMicBindings = async ({
+  pttBinding,
+  micToggleBinding,
+  holdMuteBinding
+}: Pick<SettingsStore, "pttBinding" | "micToggleBinding" | "holdMuteBinding">) => {
+  await invoke("set_mic_bindings", { ptt: pttBinding, toggle: micToggleBinding, holdMute: holdMuteBinding })
 }
 
 type SettingsValues = {
@@ -59,121 +68,78 @@ type SettingsValues = {
 
 export const useSettingsStore = create<SettingsStore>()(
   persist(
-    (set, get) => ({
-      voiceEnabled: false,
-      voiceMode: "continuous",
-      pttBinding: null,
-      micToggleBinding: null,
-      soundPack: "Jenny",
-      geSoundPack: "GE_Christopher",
-      soundVolume: 100,
-      outputDevice: null,
-      inputDevice: null,
-      holdOnIncorrect: false,
-      lightsControlMode: DEFAULT_LIGHTS_CONTROL_MODE,
-      confidenceThreshold: 85,
-      postLandingShutdownEnabled: true,
-      deviationCallsEnabled: true,
-
-      setVoiceEnabled: (enabled) => {
-        set({ voiceEnabled: enabled })
-        invoke("set_muted", { muted: !enabled }).catch(() => {})
-        if (!isUpdatingFromEvent) {
-          emit("settings-changed", { voiceEnabled: enabled })
-        }
-      },
-      setVoiceMode: (mode) => {
-        set({ voiceMode: mode })
-        invoke("set_voice_mode", { mode }).catch((err) => {
-          console.error("[SettingsStore] Failed to apply voice mode:", err)
-        })
-        if (!isUpdatingFromEvent) {
-          emit("settings-changed", { voiceMode: mode })
-        }
-      },
-      setPttBinding: (binding) => {
-        set({ pttBinding: binding })
-        applyMicBindings(binding, get().micToggleBinding).catch((err) => {
-          console.error("[SettingsStore] Failed to apply PTT binding:", err)
-        })
-        if (!isUpdatingFromEvent) {
-          emit("settings-changed", { pttBinding: binding })
-        }
-      },
-      setMicToggleBinding: (binding) => {
-        set({ micToggleBinding: binding })
-        applyMicBindings(get().pttBinding, binding).catch((err) => {
-          console.error("[SettingsStore] Failed to apply mic toggle binding:", err)
-        })
-        if (!isUpdatingFromEvent) {
-          emit("settings-changed", { micToggleBinding: binding })
-        }
-      },
-      setSoundPack: (pack) => {
-        set({ soundPack: pack })
-        if (!isUpdatingFromEvent) {
-          emit("settings-changed", { soundPack: pack })
-        }
-      },
-      setGeSoundPack: (pack) => {
-        set({ geSoundPack: pack })
-        if (!isUpdatingFromEvent) {
-          emit("settings-changed", { geSoundPack: pack })
-        }
-      },
-      setSoundVolume: (volume) => {
-        set({ soundVolume: volume })
-        if (!isUpdatingFromEvent) {
-          emit("settings-changed", { soundVolume: volume })
-        }
-      },
-      setOutputDevice: (device) => {
-        set({ outputDevice: device })
-        if (!isUpdatingFromEvent) {
-          emit("settings-changed", { outputDevice: device })
-        }
-      },
-      setInputDevice: (device) => {
-        set({ inputDevice: device })
-        if (!isUpdatingFromEvent) {
-          emit("settings-changed", { inputDevice: device })
-        }
-      },
-      setHoldOnIncorrect: (hold) => {
-        set({ holdOnIncorrect: hold })
-        if (!isUpdatingFromEvent) {
-          emit("settings-changed", { holdOnIncorrect: hold })
-        }
-      },
-      setLightsControlMode: (mode) => {
-        set({ lightsControlMode: mode })
-        if (!isUpdatingFromEvent) {
-          emit("settings-changed", { lightsControlMode: mode })
-        }
-      },
-      setConfidenceThreshold: (threshold) => {
-        const safeThreshold = normalizeThreshold(threshold)
-        set({ confidenceThreshold: safeThreshold })
-        applyConfidenceThreshold(safeThreshold).catch((err) => {
-          console.error("[SettingsStore] Failed to apply confidence threshold:", err)
-        })
-        if (!isUpdatingFromEvent) {
-          emit("settings-changed", { confidenceThreshold: safeThreshold })
-        }
-      },
-      setPostLandingShutdownEnabled: (enabled) => {
-        set({ postLandingShutdownEnabled: enabled })
-        if (!isUpdatingFromEvent) {
-          emit("settings-changed", { postLandingShutdownEnabled: enabled })
-        }
-      },
-      setDeviationCallsEnabled: (enabled) => {
-        set({ deviationCallsEnabled: enabled })
-        if (!isUpdatingFromEvent) {
-          emit("settings-changed", { deviationCallsEnabled: enabled })
-        }
+    (set, get) => {
+      // Other windows apply the change straight to their state, so it never echoes back here
+      const update = (change: Partial<SettingsValues>) => {
+        set(change)
+        if (!isUpdatingFromEvent) emit("settings-changed", change)
       }
-    }),
+
+      const syncMicBindings = () =>
+        applyMicBindings(get()).catch((err) => {
+          console.error("[SettingsStore] Failed to apply mic bindings:", err)
+        })
+
+      return {
+        voiceEnabled: false,
+        voiceMode: "continuous",
+        pttBinding: null,
+        micToggleBinding: null,
+        holdMuteBinding: null,
+        soundPack: "Jenny",
+        geSoundPack: "GE_Christopher",
+        soundVolume: 100,
+        outputDevice: null,
+        inputDevice: null,
+        holdOnIncorrect: false,
+        lightsControlMode: DEFAULT_LIGHTS_CONTROL_MODE,
+        confidenceThreshold: 85,
+        postLandingShutdownEnabled: true,
+        deviationCallsEnabled: true,
+        alwaysOnTop: false,
+
+        setVoiceEnabled: (enabled) => {
+          update({ voiceEnabled: enabled })
+          invoke("set_muted", { muted: !enabled }).catch(() => {})
+        },
+        setVoiceMode: (mode) => {
+          update({ voiceMode: mode })
+          invoke("set_voice_mode", { mode }).catch((err) => {
+            console.error("[SettingsStore] Failed to apply voice mode:", err)
+          })
+        },
+        setPttBinding: (binding) => {
+          update({ pttBinding: binding })
+          syncMicBindings()
+        },
+        setMicToggleBinding: (binding) => {
+          update({ micToggleBinding: binding })
+          syncMicBindings()
+        },
+        setHoldMuteBinding: (binding) => {
+          update({ holdMuteBinding: binding })
+          syncMicBindings()
+        },
+        setSoundPack: (pack) => update({ soundPack: pack }),
+        setGeSoundPack: (pack) => update({ geSoundPack: pack }),
+        setSoundVolume: (volume) => update({ soundVolume: volume }),
+        setOutputDevice: (device) => update({ outputDevice: device }),
+        setInputDevice: (device) => update({ inputDevice: device }),
+        setHoldOnIncorrect: (hold) => update({ holdOnIncorrect: hold }),
+        setLightsControlMode: (mode) => update({ lightsControlMode: mode }),
+        setConfidenceThreshold: (threshold) => {
+          const safeThreshold = normalizeThreshold(threshold)
+          update({ confidenceThreshold: safeThreshold })
+          applyConfidenceThreshold(safeThreshold).catch((err) => {
+            console.error("[SettingsStore] Failed to apply confidence threshold:", err)
+          })
+        },
+        setPostLandingShutdownEnabled: (enabled) => update({ postLandingShutdownEnabled: enabled }),
+        setDeviationCallsEnabled: (enabled) => update({ deviationCallsEnabled: enabled }),
+        // Only the main window has this button, so there is no other window to tell
+        setAlwaysOnTop: (enabled) => set({ alwaysOnTop: enabled })
+      }
+    },
     {
       name: "voice-settings",
       onRehydrateStorage: () => (state) => {
@@ -186,17 +152,24 @@ export const useSettingsStore = create<SettingsStore>()(
             console.error("[SettingsStore] Failed to restore confidence threshold:", err)
           })
         }
-        if (state && state.outputDevice) {
+        // Every window loads this store, and setting the input device restarts the speech engine
+        const isMainWindow = getCurrentWindow().label === "main"
+        if (isMainWindow && state?.outputDevice) {
           invoke("set_output_device", { device: state.outputDevice }).catch(() => {})
         }
-        if (state && state.inputDevice) {
+        if (isMainWindow && state?.alwaysOnTop) {
+          invoke("set_always_on_top", { alwaysOnTop: true }).catch((err) => {
+            console.error("[SettingsStore] Failed to restore keep on top:", err)
+          })
+        }
+        if (isMainWindow && state?.inputDevice) {
           invoke("set_input_device", { device: state.inputDevice }).catch(() => {})
         }
         if (state) {
           invoke("set_voice_mode", { mode: state.voiceMode }).catch((err) => {
             console.error("[SettingsStore] Failed to restore voice mode:", err)
           })
-          applyMicBindings(state.pttBinding ?? null, state.micToggleBinding ?? null).catch((err) => {
+          applyMicBindings(state).catch((err) => {
             console.error("[SettingsStore] Failed to restore mic bindings:", err)
           })
         }
@@ -206,50 +179,9 @@ export const useSettingsStore = create<SettingsStore>()(
 )
 
 listen<Partial<SettingsValues>>("settings-changed", (event) => {
+  // undefined means "not part of this change"; null is a real value, such as a cleared binding
+  const change = Object.fromEntries(Object.entries(event.payload).filter(([, value]) => value !== undefined))
   isUpdatingFromEvent = true
-
-  if (event.payload.voiceEnabled !== undefined) {
-    useSettingsStore.setState({ voiceEnabled: event.payload.voiceEnabled })
-  }
-  if (event.payload.voiceMode !== undefined) {
-    useSettingsStore.setState({ voiceMode: event.payload.voiceMode })
-  }
-  if (event.payload.pttBinding !== undefined) {
-    useSettingsStore.setState({ pttBinding: event.payload.pttBinding })
-  }
-  if (event.payload.micToggleBinding !== undefined) {
-    useSettingsStore.setState({ micToggleBinding: event.payload.micToggleBinding })
-  }
-  if (event.payload.soundPack !== undefined) {
-    useSettingsStore.setState({ soundPack: event.payload.soundPack })
-  }
-  if (event.payload.geSoundPack !== undefined) {
-    useSettingsStore.setState({ geSoundPack: event.payload.geSoundPack })
-  }
-  if (event.payload.soundVolume !== undefined) {
-    useSettingsStore.setState({ soundVolume: event.payload.soundVolume })
-  }
-  if (event.payload.holdOnIncorrect !== undefined) {
-    useSettingsStore.setState({ holdOnIncorrect: event.payload.holdOnIncorrect })
-  }
-  if (event.payload.lightsControlMode !== undefined) {
-    useSettingsStore.setState({ lightsControlMode: event.payload.lightsControlMode })
-  }
-  if (event.payload.confidenceThreshold !== undefined) {
-    useSettingsStore.setState({ confidenceThreshold: event.payload.confidenceThreshold })
-  }
-  if (event.payload.postLandingShutdownEnabled !== undefined) {
-    useSettingsStore.setState({ postLandingShutdownEnabled: event.payload.postLandingShutdownEnabled })
-  }
-  if (event.payload.deviationCallsEnabled !== undefined) {
-    useSettingsStore.setState({ deviationCallsEnabled: event.payload.deviationCallsEnabled })
-  }
-  if (event.payload.outputDevice !== undefined) {
-    useSettingsStore.setState({ outputDevice: event.payload.outputDevice })
-  }
-  if (event.payload.inputDevice !== undefined) {
-    useSettingsStore.setState({ inputDevice: event.payload.inputDevice })
-  }
-
+  useSettingsStore.setState(change)
   isUpdatingFromEvent = false
 })

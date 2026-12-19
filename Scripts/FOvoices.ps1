@@ -121,6 +121,7 @@ $phrases = @{
     "go_around_alt"                   = "Go around altitude" # changed
     "check_beacon"                              = "Beacon is not on"
     "check_belts"                               = "Seat belt sign is not on"
+    "check_signs"                               = "Check signs"
     "pressure_zero"                             = "Pressure zero"
     "standard_cross_checked"                    = "Standard cross checked"
     "passing_flight_level"                      = "Passing flight level"
