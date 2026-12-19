@@ -1,4 +1,3 @@
-import { readSimvar } from "@/API/simvarApi"
 import afterTakeoff from "@/data/flows/10_after_takeoff.json"
 import climbTenThousand from "@/data/flows/11_climb_ten_thousand_flow.json"
 import descTenThousand from "@/data/flows/12_desc_ten_thousand_flow.json"
@@ -59,13 +58,8 @@ function switchVars(name: string, lvar: string, on: boolean): Record<string, str
   return { [`${name}_cmd`]: `${value} (>L:${lvar})`, [`${name}_expect`]: value }
 }
 
-// Written by the A350 V2 tablet, not the FMS: 2 → flaps 1, 3 → flaps 2, 5 → flaps 3
-const TO_FLAPS_MAP: Record<number, string> = { 2: "1", 3: "2", 5: "3" }
-
-async function getTemplateVars(): Promise<Record<string, string>> {
+function getTemplateVars(): Record<string, string> {
   const { takeoff, landing } = usePerformanceStore.getState()
-
-  const toFlapsConf = await readSimvar("(L:TO_FLAPS_CONF)")
 
   // With APU TO PACK the packs stay on and run on APU bleed
   const packsOn = takeoff.packs !== "off"
@@ -78,7 +72,8 @@ async function getTemplateVars(): Promise<Record<string, string>> {
   const landingLs = landing.ls === true
 
   return {
-    flaps: toFlapsConf !== null ? (TO_FLAPS_MAP[toFlapsConf] ?? "") : "",
+    // From the plan: the A350 V2 has no variable that follows the FMS takeoff flaps
+    flaps: takeoff.flaps ?? "",
     ...switchVars("pack1", "INI_AIR_PACK1_BUTTON", packsOn),
     ...switchVars("pack2", "INI_AIR_PACK2_BUTTON", packsOn),
     ...switchVars("apu_bleed", "INI_AIR_BLEED_APU", apuPacks),
@@ -95,8 +90,7 @@ function resolveString(str: string, vars: Record<string, string>): string {
   return str.replace(/\{(\w+)\}/g, (match, key: string) => vars[key] ?? match)
 }
 
-async function resolveStep(step: FlowStep, vars?: Record<string, string>): Promise<FlowStep> {
-  const templateVars = vars ?? (await getTemplateVars())
+function resolveStep(step: FlowStep, templateVars: Record<string, string>): FlowStep {
   const resolvedOnlyIf = step.only_if
     ? {
         ...step.only_if,
@@ -120,10 +114,10 @@ async function resolveStep(step: FlowStep, vars?: Record<string, string>): Promi
   }
 }
 
-export async function resolveFlow(flow: Flow): Promise<Flow> {
-  const vars = await getTemplateVars()
+export function resolveFlow(flow: Flow): Flow {
+  const vars = getTemplateVars()
   return {
     ...flow,
-    steps: await Promise.all(flow.steps.map((s) => resolveStep(s, vars)))
+    steps: flow.steps.map((s) => resolveStep(s, vars))
   }
 }

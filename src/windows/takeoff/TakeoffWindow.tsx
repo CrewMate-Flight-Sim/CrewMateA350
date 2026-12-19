@@ -143,14 +143,23 @@ export function TakeoffWindow() {
           />
         </PlanField>
 
-        <p
-          id="speed-warning"
-          aria-live="polite"
-          className="col-span-2 flex h-8 items-center self-end text-[13px] leading-4 text-danger"
+        <PlanField
+          id="flaps"
+          label="Flaps"
+          hint="Enter the FMS takeoff flaps. The FO sets them in the After Start flow and checks them in the Taxi and Departure Change checklists."
         >
-          {getWarning()}
-        </p>
+          <NativeSelect id="flaps" name="flaps" value={takeoff.flaps ?? ""} onChange={handleSelectChange}>
+            <option value="">–</option>
+            <option value="1">1+F</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+          </NativeSelect>
+        </PlanField>
       </div>
+
+      <p id="speed-warning" aria-live="polite" className="h-4 text-[13px] leading-4 text-danger">
+        {getWarning()}
+      </p>
 
       <Button onClick={() => getCurrentWindow().close()} className="mt-auto w-full">
         Close

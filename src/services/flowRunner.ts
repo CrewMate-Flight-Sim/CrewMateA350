@@ -248,7 +248,7 @@ class FlowRunner {
       return
     }
 
-    const flow: Flow = await resolveFlow(rawFlow)
+    const flow: Flow = resolveFlow(rawFlow)
     store.setFlow(flow)
     store.setExecutionState("running")
 
@@ -313,7 +313,7 @@ class FlowRunner {
     }
 
     const expectedValue = toNumber(step.expect)
-    // An unresolved target, like takeoff flaps with PERF TO not set up, gives the FO nothing to set
+    // An unresolved target, like takeoff flaps left empty in the Takeoff Plan, gives the FO nothing to set
     if (Number.isNaN(expectedValue)) {
       console.warn(`[FlowRunner] Step "${step.label}" has no target value, not executed`)
       setStepStatus(index, "failed")
@@ -492,3 +492,17 @@ const runner = new FlowRunner()
 
 export const executeFlow = (flowId: string): Promise<void> => runner.execute(flowId)
 export const abortFlow = (): void => runner.abort()
+
+// Clears failed steps that have taken effect since, like spoilers armed once the speedbrake is stowed
+export async function recheckFailedSteps(): Promise<void> {
+  const { currentFlow, stepStatuses } = useFlowStore.getState()
+  if (!currentFlow) return
+
+  for (const [i, step] of currentFlow.steps.entries()) {
+    if (stepStatuses[i] !== "failed" || !simvarMatchesExpected(await readSimvar(step.read), step.expect)) continue
+    const now = useFlowStore.getState()
+    // A flow started during the read has its own steps
+    if (now.currentFlow !== currentFlow || now.executionState === "running") return
+    now.setStepStatus(i, "done")
+  }
+}

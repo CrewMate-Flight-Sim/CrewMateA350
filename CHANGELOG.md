@@ -2,6 +2,7 @@
 
 ## [1.2.0] - Unreleased
 
+- Added support for the iniBuilds A350 V2. If you fly the earlier A350, stay on [CrewMate 1.1.2](https://github.com/CrewMate-Flight-Sim/CrewMateA350/releases/tag/crewmateinia350-v1.1.2), which is no longer maintained - @marxio09dio
 - Talking to ATC in another app could trigger the FO - a new Hold to mute button in Settings mutes the mic while held, and can be the same button as your ATC talk key - @marxio09dio
 - Opening Settings with a specific microphone selected restarted the speech engine, so the FO missed anything said at that moment - it now keeps listening - @marxio09dio
 - The main window was hard to read at a glance - it now shows in a word whether the FO can hear you, the current flow or checklist item with its progress, and what you can say - @marxio09dio
@@ -16,12 +17,13 @@
 - The preflight countdown could not be stopped - it now has a Stop button - @marxio09dio
 - "You can say" showed phrases like "flaps X" - it now shows the next flap setting and the engine number - @marxio09dio
 - Keep on top was forgotten when CrewMate closed - it is now remembered - @marxio09dio
-- Added support for the iniBuilds A350 V2, which is now the only supported version - @marxio09dio
 - Checklists now follow the A350 V2 electronic checklists, with Signs checked in Cockpit Preparation, Taxi and Landing - @marxio09dio
-- Takeoff flaps now follow the takeoff performance calculated on the A350 V2 tablet - @marxio09dio
+- Takeoff flaps are now entered in the Takeoff Plan, because the A350 V2 no longer shares the FMS setting - @marxio09dio
 - The shutdown flow now uses the A350 V2 fuel pump switches - @marxio09dio
 - The oxygen mask test in Cockpit Preparation now works with the A350 V2 mask box - @marxio09dio
 - TCAS setting in the flows is adapted to the A350 V2 transponder - @marxio09dio
+- The FO now also says "cabin ready" in the descent, when the cabin reports ready for landing - @marxio09dio
+- The FO called "glide" on small glideslope deviations - the call now comes above 1 dot - @marxio09dio
 - The flight controls check gave no hint of the order the FO expects - the main window now shows the next position to move to - @marxio09dio
 
 ## [1.1.2] - 2026-11-12

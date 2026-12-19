@@ -20,6 +20,7 @@
 
 ### Requirements
 
+- **iniBuilds A350 V2.** For the earlier A350, use [CrewMate 1.1.2](https://github.com/CrewMate-Flight-Sim/CrewMateA350/releases/tag/crewmateinia350-v1.1.2). It stays available to download but is no longer maintained.
 - Install **an English** Windows speech recognition language pack (Settings → Time & language → Speech). Regional variants (e.g. US, UK, Australia, India) are supported — whichever English recognizer Windows exposes. If several English packs are installed, the active engine follows Windows' installed-recognizer order.
 - **Set up Windows Speech Recognition once** before using the Voice Trainer. The trainer teaches Windows your voice, and Windows needs an existing speech profile to train. If the setup has never been run, there is no profile and training cannot start.
 - To use the trainer app, set your Display Language to EN‑US while training (you can change it back afterward).
@@ -91,7 +92,7 @@ This tutorial assumes you are parked at the gate with engines off. You are the C
 - 44 min: PM departs for external walkaround. PF starts cockpit preparation.
   ![Cockpit Preparation flow pattern](Images/COCKPIT%20PREPARATION%20FLOW%20PATTERN.png)
 - 35 min: PM returns and starts cockpit preparation on the right-hand side. The FO reports the walkaround: "all good, no issues found", or each worn tyre or brake by gear (nose, left main, right main) followed by "we need maintenance". Worn means red on the EFB maintenance page.
-- 25 min: PF conducts the departure briefing (enter takeoff data in the Takeoff Performance window, including the departure **Runway** — the FO reads it back on the LINE-UP checklist).
+- 25 min: PF conducts the departure briefing (enter takeoff data in the Takeoff Performance window, including the departure **Runway**, which the FO reads back on the LINE-UP checklist, and the **Flaps** set in the FMS, which the FO sets in the AFTER START flow and checks on the TAXI checklist). With Flaps left empty the FO says "check flaps" and does not move the lever. The plan keeps its values between flights, so check the flaps each time.
 - 20 min: PF calls for the COCKPIT PREPARATION checklist.
 - 5 min: PM closes the table, and a reminder to start the APU is shown.
 - 1 min: CrewMate closes the cockpit door. PF and PM perform before start flow, after that PF calls for the BEFORE START checklist.
@@ -112,7 +113,7 @@ The before start flow takes TCAS out of standby and sets the transponder mode, t
 
 ### Taxi
 
-- PM announces when the cabin is ready.
+- PM announces when the cabin is ready, here and again in the descent.
 - After the AFTER START checklist, PM performs the TAXI flow pattern.
 - Call "flight controls check" once clear of the stand.
 - Control check sequence: Full Up, Full Down, Neutral, Full Left, Full Right, Neutral, Rudder Full Left, Rudder Full Right, Neutral. The FO calls out each position as it is reached and waits for you. The main window shows the next position to move to.
@@ -158,7 +159,7 @@ The before start flow takes TCAS out of standby and sets the transponder mode, t
 
 - After passing the transition level call for "set altimeters/QNH", complete the APPROACH checklist.
 - The transition altitude and transition level calls are skipped when the altimeter has already been set, so setting standard early does not produce a redundant call later.
-- Between 1,000 ft and 50 ft radio altitude with the gear down, the FO calls the FCOM approach deviations: "speed" (below the speed target -5 kt or above +10 kt), "sink rate" (more than 1,000 ft/min), "bank" (more than 6°), "pitch" (above 10° or below 0°), "localizer" and "glide" (more than ½ dot, ILS only). Each call is made once and again only after the value has come back inside the limit. They stop after a go-around until the next approach, and can be switched off in Settings.
+- Between 1,000 ft and 50 ft radio altitude with the gear down, the FO calls the FCOM approach deviations: "speed" (below the speed target -5 kt or above +10 kt), "sink rate" (more than 1,000 ft/min), "bank" (more than 6°), "pitch" (above 10° or below 0°), "localizer" (more than ½ dot) and "glide" (more than 1 dot), both ILS only. Each call is made once and again only after the value has come back inside the limit. They stop after a go-around until the next approach, and can be switched off in Settings.
 
 ### Landing
 

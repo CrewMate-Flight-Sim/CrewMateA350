@@ -3,7 +3,7 @@ import { useEffect, useState } from "react"
 
 import { Button } from "@/components/ui/button"
 import { executeChecklist } from "@/services/checklistRunner"
-import { executeFlow } from "@/services/flowRunner"
+import { executeFlow, recheckFailedSteps } from "@/services/flowRunner"
 import type { VoiceHintPhase } from "@/services/voiceHintResolver"
 import { useChecklistStore } from "@/store/checklistStore"
 import { useFlightControlsCheckStore } from "@/store/flightControlsCheckStore"
@@ -13,6 +13,7 @@ import { usePreflightTimerStore } from "@/store/preflightTimerStore"
 
 const MAX_PROBLEM_LINES = 3
 const RESULT_MS = 8000
+const RECHECK_MS = 2000
 
 type StatusPanelProps = {
   connected: boolean
@@ -41,6 +42,13 @@ export function StatusPanel({ connected, voiceEnabled, holdMuted, speechEngineEr
   const checklistItem =
     checklist.executionState === "running" ? currentChecklist?.items[checklist.currentStepIndex] : undefined
   const failedSteps = currentFlow?.steps.filter((_, i) => flow.stepStatuses[i] === "failed") ?? []
+  const showFailedSteps = flow.executionState !== "running" && failedSteps.length > 0 && dismissed !== flow.stepStatuses
+
+  useEffect(() => {
+    if (!showFailedSteps) return
+    const timer = setInterval(() => void recheckFailedSteps(), RECHECK_MS)
+    return () => clearInterval(timer)
+  }, [showFailedSteps])
 
   const renderBody = () => {
     if (!connected) {
@@ -105,7 +113,7 @@ export function StatusPanel({ connected, voiceEnabled, holdMuted, speechEngineEr
       )
     }
 
-    if (currentFlow && failedSteps.length > 0 && dismissed !== flow.stepStatuses) {
+    if (currentFlow && showFailedSteps) {
       return (
         <Problem
           title={`Not confirmed: ${currentFlow.name}`}

@@ -9,7 +9,7 @@ pub async fn open_takeoff_window(app_handle: AppHandle) -> Result<(), String> {
         "src/windows/takeoff/takeoff.html",
         "Takeoff Plan",
         350.0,
-        264.0,
+        290.0,
         false,
     )
 }
