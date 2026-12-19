@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "voice:fetch": "powershell -NoProfile -ExecutionPolicy Bypass -File Scripts/fetch-voice.ps1",
+    "relay:build": "node fms-relay/build.mjs",
     "build": "tsc && vite build",
     "preview": "vite preview",
     "tauri": "tauri",

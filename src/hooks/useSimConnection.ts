@@ -56,7 +56,17 @@ export const SIM_VARS = [
   { key: "speedTarget", expression: "(A:AUTOPILOT AIRSPEED HOLD VAR,Knots)" },
   { key: "locDeviation", expression: "(L:INI_LOC_DEV)" },
   { key: "glideDeviation", expression: "(L:INI_GS_DEV)" },
-  { key: "locValid", expression: "(L:INI_LOC_VALID)" }
+  { key: "locValid", expression: "(L:INI_LOC_VALID)" },
+  // Written by the optional FMS relay add-on; 0 without it
+  { key: "fmsReplies", expression: "(L:CREWMATE_FMS_REPLIES)" },
+  { key: "fmsV1", expression: "(L:CREWMATE_FMS_V1)" },
+  { key: "fmsVr", expression: "(L:CREWMATE_FMS_VR)" },
+  { key: "fmsV2", expression: "(L:CREWMATE_FMS_V2)" },
+  { key: "fmsFlaps", expression: "(L:CREWMATE_FMS_FLAPS)" },
+  { key: "fmsThrust", expression: "(L:CREWMATE_FMS_THR)" },
+  { key: "fmsPacks", expression: "(L:CREWMATE_FMS_PACKS)" },
+  { key: "fmsAntiIce", expression: "(L:CREWMATE_FMS_ANTI_ICE)" },
+  { key: "fmsRunway", expression: "(L:CREWMATE_FMS_RUNWAY)" }
 ] as const satisfies readonly { key: string; expression: string }[]
 
 const RETRY_INTERVAL_MS = 5000

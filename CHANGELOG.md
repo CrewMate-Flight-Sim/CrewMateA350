@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+
+- The Takeoff Plan had to be typed by hand - with the optional CrewMate FMS Relay add-on it now fills itself from the FMS, runway included - @marxio09dio
+
 ## [1.2.0] - 2026-12-19
 
 - Added support for the iniBuilds A350 V2. If you fly the earlier A350, stay on [CrewMate 1.1.2](https://github.com/CrewMate-Flight-Sim/CrewMateA350/releases/tag/crewmateinia350-v1.1.2), which is no longer maintained - @marxio09dio

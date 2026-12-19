@@ -25,6 +25,21 @@
 - **Set up Windows Speech Recognition once** before using the Voice Trainer. The trainer teaches Windows your voice, and Windows needs an existing speech profile to train. If the setup has never been run, there is no profile and training cannot start.
 - To use the trainer app, set your Display Language to EN‑US while training (you can change it back afterward).
 
+### FMS Relay Add-on (optional)
+
+The CrewMate FMS Relay is a small MSFS add-on that fills the Takeoff Plan from the FMS: V1, VR, V2, flaps, thrust, packs, anti ice and the departure runway. Without it, CrewMate works the same and you type the plan yourself.
+
+1. Download `crewmate-fms-relay` (.zip) from the CrewMate release page.
+2. Extract it and copy the `crewmate-fms-relay` folder into your MSFS 2024 Community folder.
+3. Restart MSFS.
+
+There is nothing to set up. To check it, open **CrewMate Relay** on the MSFS tablet: it shows **Receiving FMS data** and the values it reads once the A350 is loaded.
+
+- The runway is filled as soon as it is selected in the FMS. The rest is filled once the FMS has V1, VR, V2 and the takeoff flaps.
+- A value you change in the Takeoff Plan stays until the FMS changes. The window shows **From FMS** or **Differs from the FMS**.
+- The FMS has one option for packs OFF and APU. CrewMate fills it as OFF, and keeps **APU TO PACK** if you selected it.
+- Landing data is not filled. Enter it in the Landing Plan.
+
 ### Voice Modes
 
 CrewMate A350 supports two voice recognition modes, chosen with **Voice mode** in Settings:
@@ -92,7 +107,7 @@ This tutorial assumes you are parked at the gate with engines off. You are the C
 - 44 min: PM departs for external walkaround. PF starts cockpit preparation.
   ![Cockpit Preparation flow pattern](Images/COCKPIT%20PREPARATION%20FLOW%20PATTERN.png)
 - 35 min: PM returns and starts cockpit preparation on the right-hand side. The FO reports the walkaround: "all good, no issues found", or each worn tyre or brake by gear (nose, left main, right main) followed by "we need maintenance". Worn means red on the EFB maintenance page.
-- 25 min: PF conducts the departure briefing (enter takeoff data in the Takeoff Performance window, including the departure **Runway**, which the FO reads back on the LINE-UP checklist, and the **Flaps** set in the FMS, which the FO sets in the AFTER START flow and checks on the TAXI checklist). With Flaps left empty the FO says "check flaps" and does not move the lever. The plan keeps its values between flights, so check the flaps each time.
+- 25 min: PF conducts the departure briefing (enter takeoff data in the Takeoff Performance window, including the departure **Runway**, which the FO reads back on the LINE-UP checklist, and the **Flaps** set in the FMS, which the FO sets in the AFTER START flow and checks on the TAXI checklist). With Flaps left empty the FO says "check flaps" and does not move the lever. The plan keeps its values between flights, so check the flaps each time. The optional [FMS Relay add-on](#fms-relay-add-on-optional) fills this window from the FMS.
 - 20 min: PF calls for the COCKPIT PREPARATION checklist.
 - 5 min: PM closes the table, and a reminder to start the APU is shown.
 - 1 min: CrewMate closes the cockpit door. PF and PM perform before start flow, after that PF calls for the BEFORE START checklist.
@@ -509,6 +524,11 @@ Run silently — the FO checks signs on or auto, spoilers armed, flaps and gear 
 **The FO ignores everything I say before departure**
 
 - Between T-44 and T-35 on the preflight timer the FO is outside on the walkaround and does not answer. The **FO outside** indicator is shown while this is the case. Ground engineer calls still work.
+
+**The Takeoff Plan doesn't fill from the FMS**
+
+- This needs the optional [FMS Relay add-on](#fms-relay-add-on-optional). Open **CrewMate Relay** on the MSFS tablet. If the app is missing, check that the `crewmate-fms-relay` folder is in your Community folder and restart MSFS.
+- If it shows **Receiving FMS data**, check that V1, VR, V2 and the takeoff flaps are entered in the FMS.
 
 **The FO keeps repeating the challenge**
 

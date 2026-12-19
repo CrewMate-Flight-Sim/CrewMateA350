@@ -2,7 +2,7 @@ import { listen } from "@tauri-apps/api/event"
 import { create } from "zustand"
 import { persist } from "zustand/middleware"
 
-interface TakeoffData {
+export interface TakeoffData {
   v1: number
   vr: number
   v2: number
