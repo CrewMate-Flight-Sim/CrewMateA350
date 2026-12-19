@@ -1,6 +1,6 @@
 # Changelog
 
-## [1.2.0] - Unreleased
+## [1.2.0] - 2026-12-19
 
 - Added support for the iniBuilds A350 V2. If you fly the earlier A350, stay on [CrewMate 1.1.2](https://github.com/CrewMate-Flight-Sim/CrewMateA350/releases/tag/crewmateinia350-v1.1.2), which is no longer maintained - @marxio09dio
 - Talking to ATC in another app could trigger the FO - a new Hold to mute button in Settings mutes the mic while held, and can be the same button as your ATC talk key - @marxio09dio
