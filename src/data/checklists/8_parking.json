@@ -1,16 +1,19 @@
 {
   "id": "parking",
   "name": "Parking Checklist",
+  "eclMenuRow": 8,
   "items": [
     {
       "challenge": "parking_brake_or_chocks.ogg",
       "response": ["chocks in place", "parking brake set", "set and checked"],
-      "label": "Parking Brake or Chocks"
+      "label": "Parking Brake or Chocks",
+      "eclRow": 0
     },
     {
       "challenge": "wing_lights.ogg",
       "response": ["off", "set and checked"],
-      "label": "Wing Lights"
+      "label": "Wing Lights",
+      "eclRow": 2
     }
   ],
   "completion": "parking_checklist_completed.ogg"

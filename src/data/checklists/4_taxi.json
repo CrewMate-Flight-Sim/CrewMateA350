@@ -1,17 +1,20 @@
 {
   "id": "taxi",
   "name": "Taxi Checklist",
+  "eclMenuRow": 3,
   "items": [
     {
       "challenge": "flight_controls.ogg",
       "response": ["checked", "set and checked"],
       "label": "Flight Controls",
+      "eclRow": 0,
       "copilot_response": "checked.ogg"
     },
     {
       "challenge": "flap_settings.ogg",
       "response": ["config one plus f", "config two", "config three", "set and checked"],
       "label": "Flap Settings",
+      "eclRow": 1,
       "validations": [
         {
           "when": { "responses": ["config one plus f"] },
@@ -45,7 +48,8 @@
     {
       "challenge": "radar.ogg",
       "response": ["on", "set and checked"],
-      "label": "Radar"
+      "label": "Radar",
+      "eclRow": 2
     },
     {
       "label": "Signs on or auto",

@@ -1,9 +1,11 @@
 {
   "id": "after_start",
   "name": "After Start",
+  "eclMenuRow": 2,
   "items": [
     {
       "label": "Anti Ice",
+      "eclRow": 0,
       "challenge": "anti_ice.ogg",
       "response": ["engines on", "engines on wings on", "off", "set and checked"],
       "incorrect": "are_you_sure.ogg",

@@ -1,6 +1,7 @@
 {
   "id": "before_start",
   "name": "Before Start",
+  "eclMenuRow": 1,
   "items": [
     {
       "challenge": "parking_brake.ogg",
@@ -12,12 +13,14 @@
           "checks": [{ "type": "simvar", "var": "(A:BRAKE PARKING INDICATOR, Bool)", "expected": true }]
         }
       ],
-      "label": "Parking Brake"
+      "label": "Parking Brake",
+      "eclRow": 0
     },
     {
       "challenge": "takeoff_speeds_and_thrust.ogg",
       "response": ["*", "set and checked"],
       "label": "Takeoff Speeds and Thrust",
+      "eclRow": 1,
       "takeoff_confirmation": true
     },
     {

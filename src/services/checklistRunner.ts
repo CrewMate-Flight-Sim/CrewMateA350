@@ -3,6 +3,7 @@ import { listen } from "@tauri-apps/api/event"
 import { readSimvar } from "@/API/simvarApi"
 import { delay } from "@/lib/utils"
 import { getChecklistById } from "@/services/checklistLoader"
+import { startEclRun } from "@/services/eclSync"
 import { playSound, playSoundAndWait, playSoundSequence, waitForSoundFinished } from "@/services/playSounds"
 import { useChecklistStore } from "@/store/checklistStore"
 import { usePerformanceStore } from "@/store/performanceStore"
@@ -180,6 +181,9 @@ async function findPassingRule(
 // Checklist runner
 // ---------------------------------------------------------------------------
 
+type EclRun = ReturnType<typeof startEclRun>
+type ItemResult = "passed" | "failed" | "aborted"
+
 class ChecklistRunner {
   private abortController: AbortController | null = null
 
@@ -209,10 +213,12 @@ class ChecklistRunner {
     const { signal } = this.abortController
 
     const silent = checklist.mode === "silent"
+    const ecl = startEclRun(checklist)
 
     try {
       if (silent) {
-        const allPassed = await this.runSilentItems(checklist.items, signal)
+        const allPassed = await this.runSilentItems(checklist.items, ecl, signal)
+        ecl?.finish(allPassed)
         if (allPassed) {
           await this.playSilentCompletion(checklist.completion)
           store.setExecutionState("completed")
@@ -221,12 +227,14 @@ class ChecklistRunner {
           store.setExecutionState("error")
         }
       } else {
-        await this.runItems(checklist.items, signal)
+        const allPassed = await this.runItems(checklist.items, ecl, signal)
+        ecl?.finish(allPassed)
         await playSoundAndWait(checklist.completion)
         store.setExecutionState("completed")
         this.onChecklistCompleted(checklist.id)
       }
     } catch (err) {
+      ecl?.finish(false)
       if (signal.aborted) {
         store.setExecutionState("aborted")
       } else {
@@ -239,13 +247,14 @@ class ChecklistRunner {
 
   // ── Silent-mode item iteration ────────────────────────────────────────────
 
-  private async runSilentItems(items: ChecklistItem[], signal: AbortSignal): Promise<boolean> {
+  private async runSilentItems(items: ChecklistItem[], ecl: EclRun, signal: AbortSignal): Promise<boolean> {
     let allPassed = true
     for (let i = 0; i < items.length; i++) {
       signal.throwIfAborted()
       useChecklistStore.getState().setStepIndex(i)
       const passed = await this.runSilentItem(items[i], i, signal)
-      if (!passed) allPassed = false
+      if (passed) ecl?.tick(items[i])
+      else allPassed = false
       signal.throwIfAborted()
     }
     return allPassed
@@ -280,44 +289,50 @@ class ChecklistRunner {
 
   // ── Normal-mode item iteration ────────────────────────────────────────────
 
-  private async runItems(items: ChecklistItem[], signal: AbortSignal): Promise<void> {
+  // Without "hold on incorrect" a failed item is skipped, so the checklist can end with one
+  private async runItems(items: ChecklistItem[], ecl: EclRun, signal: AbortSignal): Promise<boolean> {
+    let allPassed = true
     for (let i = 0; i < items.length; i++) {
       signal.throwIfAborted()
       useChecklistStore.getState().setStepIndex(i)
-      await this.executeItem(items[i], i, signal)
+      const result = await this.executeItem(items[i], i, signal)
       signal.throwIfAborted()
+      if (result === "passed") ecl?.tick(items[i])
+      else allPassed = false
     }
+    return allPassed
   }
 
-  private async executeItem(item: ChecklistItem, index: number, signal: AbortSignal): Promise<void> {
+  private async executeItem(item: ChecklistItem, index: number, signal: AbortSignal): Promise<ItemResult> {
     const { setStepStatus } = useChecklistStore.getState()
     setStepStatus(index, "active")
 
     if (!item.challenge) {
-      await this.runAutoCheckItem(item, signal)
+      const passed = await this.runAutoCheckItem(item, signal)
       setStepStatus(index, "complete")
-      return
+      return passed ? "passed" : "failed"
     }
 
-    const aborted = await this.runInteractiveItem(item, signal)
-    if (aborted) return // status left as "active"; execution is stopping anyway
+    const result = await this.runInteractiveItem(item, signal)
+    if (result === "aborted") return result // status left as "active"; execution is stopping anyway
 
     if (item.copilot_response) {
       await playSoundAndWait(item.copilot_response)
     }
 
     setStepStatus(index, "complete")
+    return result
   }
 
   // ── Auto-check phase (no challenge, validations only) ─────────────────────
 
-  private async runAutoCheckItem(item: ChecklistItem, signal: AbortSignal): Promise<void> {
-    if (!item.validations?.length) return
+  private async runAutoCheckItem(item: ChecklistItem, signal: AbortSignal): Promise<boolean> {
+    if (!item.validations?.length) return true
 
     let called = false
     while (true) {
       signal.throwIfAborted()
-      if (await findPassingRule(item.validations, "", signal)) break
+      if (await findPassingRule(item.validations, "", signal)) return true
 
       // Said once, then waits for the switch
       if (!called) {
@@ -325,7 +340,7 @@ class ChecklistRunner {
         if (item.incorrect) await playSoundAndWait(item.incorrect)
       }
 
-      if (!useSettingsStore.getState().holdOnIncorrect) break
+      if (!useSettingsStore.getState().holdOnIncorrect) return false
       await delay(AUTO_CHECK_RETRY_DELAY)
     }
   }
@@ -333,8 +348,7 @@ class ChecklistRunner {
   // ── Normal interactive phase (challenge → speech response → confirmations) ─
   // A validated response still goes on to the takeoff/baro confirmation audio
 
-  // Returns true if the item ended because the checklist was aborted.
-  private async runInteractiveItem(item: ChecklistItem, signal: AbortSignal): Promise<boolean> {
+  private async runInteractiveItem(item: ChecklistItem, signal: AbortSignal): Promise<ItemResult> {
     const responseList = item.response ?? []
     const hold = () => useSettingsStore.getState().holdOnIncorrect
 
@@ -344,7 +358,7 @@ class ChecklistRunner {
       signal.throwIfAborted()
 
       const spoken = await this.waitForValidResponse(item, responseList, signal)
-      if (spoken === null) return true // aborted
+      if (spoken === null) return "aborted"
       signal.throwIfAborted()
 
       if (item.validations?.length) {
@@ -353,7 +367,7 @@ class ChecklistRunner {
         if (!rule) {
           await playSoundAndWait(item.incorrect ?? "are_you_sure.ogg")
           if (hold()) continue
-          else break
+          return "failed"
         }
 
         if (rule.copilot_response) {
@@ -373,10 +387,8 @@ class ChecklistRunner {
         await this.playBaroConfirmation(spoken)
       }
 
-      break
+      return "passed"
     }
-
-    return false
   }
 
   // A takeoff or baro readback missing its numbers is ignored, so the PF can say it again

@@ -1,6 +1,7 @@
 {
   "id": "landing",
   "name": "Landing Checklist",
+  "eclMenuRow": 7,
   "mode": "silent",
   "items": [
     {

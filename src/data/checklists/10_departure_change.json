@@ -1,16 +1,19 @@
 {
   "id": "departure_change",
   "name": "Departure Change Checklist",
+  "eclMenuRow": 4,
   "items": [
     {
       "challenge": "rwy&sid.ogg",
       "response": ["set and checked"],
-      "label": "Runway and SID"
+      "label": "Runway and SID",
+      "eclRow": 0
     },
     {
       "challenge": "flap_settings.ogg",
       "response": ["config one plus f", "config two", "config three", "set and checked"],
       "label": "Flap Settings",
+      "eclRow": 1,
       "validations": [
         {
           "when": { "responses": ["config one plus f"] },
@@ -45,12 +48,14 @@
       "challenge": "takeoff_speeds_and_thrust.ogg",
       "response": ["*", "set and checked"],
       "label": "Takeoff Speeds and Thrust",
+      "eclRow": 2,
       "takeoff_confirmation": true
     },
     {
       "challenge": "fcualt.ogg",
       "response": ["set", "set and checked"],
-      "label": "FCU ALT"
+      "label": "FCU ALT",
+      "eclRow": 3
     }
   ],
   "completion": "departure_change_checklist_completed.ogg"

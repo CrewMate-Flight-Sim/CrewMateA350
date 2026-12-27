@@ -1,15 +1,18 @@
 {
   "id": "line_up",
   "name": "Line Up Checklist",
+  "eclMenuRow": 5,
   "items": [
     {
       "challenge": "takeoff_runway.ogg",
       "response": ["confirmed", "set and checked"],
       "label": "Take off Runway",
+      "eclRow": 0,
       "rwy_confirmation": true
     },
     {
       "label": "Packs Settings",
+      "eclRow": 1,
       "challenge": "packs_one_and_two.ogg",
       "response": ["on", "on supplied by apu", "off", "set and checked"],
       "validations": [

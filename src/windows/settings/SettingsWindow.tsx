@@ -49,6 +49,8 @@ export function SettingsWindow() {
   const setPostLandingShutdownEnabled = useSettingsStore((s) => s.setPostLandingShutdownEnabled)
   const deviationCallsEnabled = useSettingsStore((s) => s.deviationCallsEnabled)
   const setDeviationCallsEnabled = useSettingsStore((s) => s.setDeviationCallsEnabled)
+  const eclTickingEnabled = useSettingsStore((s) => s.eclTickingEnabled)
+  const setEclTickingEnabled = useSettingsStore((s) => s.setEclTickingEnabled)
 
   const holdOnIncorrect = useSettingsStore((s) => s.holdOnIncorrect)
   const setHoldOnIncorrect = useSettingsStore((s) => s.setHoldOnIncorrect)
@@ -167,7 +169,7 @@ export function SettingsWindow() {
   const toPackOptions = (packs: string[]) => packs.map((p) => ({ value: p, label: p.replace(/^GE_/, "") }))
 
   return (
-    <main className="flex min-h-screen flex-col gap-3.5 bg-background p-4 text-foreground">
+    <main className="flex min-h-screen flex-col gap-3 bg-background p-4 text-foreground">
       <Section title="Audio">
         <SelectRow
           id="soundPack"
@@ -286,6 +288,12 @@ export function SettingsWindow() {
           label="Approach deviation calls"
           checked={deviationCallsEnabled}
           onChange={setDeviationCallsEnabled}
+        />
+        <CheckboxRow
+          id="eclTickingEnabled"
+          label="Tick checklists on the FO MFD"
+          checked={eclTickingEnabled}
+          onChange={setEclTickingEnabled}
         />
       </Section>
 

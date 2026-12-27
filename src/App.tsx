@@ -17,6 +17,7 @@ import { usePreflightTimer } from "@/hooks/usePreflightTimer"
 import { useSimConnection } from "@/hooks/useSimConnection"
 import { useSpeechCommands } from "@/hooks/useSpeechCommands"
 import { useVoiceHints } from "@/hooks/useVoiceHints"
+import { prepareEclRuns } from "@/services/eclSync"
 import { usePerformanceStore } from "@/store/performanceStore"
 import { useSettingsStore } from "@/store/settingsStore"
 import { useTelemetryStore } from "@/store/telemetryStore"
@@ -63,6 +64,10 @@ function App() {
       .show()
       .catch(() => {})
   }, [])
+
+  useEffect(() => {
+    if (connected) prepareEclRuns()
+  }, [connected])
 
   // Context-Aware Mute Engine: re-runs on voice toggles too, so voice turned on while disconnected stays muted
   useEffect(() => {

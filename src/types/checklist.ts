@@ -1,5 +1,7 @@
 export interface ChecklistItem {
   label: string
+  // Line on the aircraft's checklist; left out when the aircraft senses the item itself
+  eclRow?: number
 
   challenge?: string
   response?: string[]
@@ -41,6 +43,7 @@ export interface ValidationRule {
 export interface Checklist {
   id: string
   name: string
+  eclMenuRow: number
   items: ChecklistItem[]
   completion: string
   mode?: "silent"

@@ -1,16 +1,19 @@
 {
   "id": "cockpit_preparation",
   "name": "Cockpit Preparation",
+  "eclMenuRow": 0,
   "items": [
     {
       "challenge": "gear_pins_and_covers.ogg",
       "response": ["removed", "set and checked"],
-      "label": "Gear Pins and Covers"
+      "label": "Gear Pins and Covers",
+      "eclRow": 0
     },
     {
       "challenge": "fuel_quantity.ogg",
       "response": ["tons", "kilograms", "pounds", "kilograms balanced", "pounds balanced", "set and checked"],
-      "label": "Fuel Quantity"
+      "label": "Fuel Quantity",
+      "eclRow": 1
     },
     {
       "label": "Signs on or auto",
@@ -48,7 +51,8 @@
       "challenge": "baro_ref.ogg",
       "response": ["set", "set and checked"],
       "baro_confirmation": true,
-      "label": "Barometric Reference"
+      "label": "Barometric Reference",
+      "eclRow": 3
     }
   ],
   "completion": "cockpit_preparation_checklist_completed.ogg"

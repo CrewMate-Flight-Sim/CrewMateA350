@@ -1,16 +1,19 @@
 {
   "id": "secure_aircraft",
   "name": "Secure Aircraft Checklist",
+  "eclMenuRow": 9,
   "items": [
     {
       "challenge": "efbs.ogg",
       "response": ["off", "set and checked"],
-      "label": "EFBs"
+      "label": "EFBs",
+      "eclRow": 2
     },
     {
       "challenge": "batteries.ogg",
       "response": ["off", "set and checked"],
-      "label": "Batteries"
+      "label": "Batteries",
+      "eclRow": 3
     }
   ],
   "completion": "securing_the_aircraft_checklist_completed.ogg"

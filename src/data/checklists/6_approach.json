@@ -1,17 +1,20 @@
 {
   "id": "approach",
   "name": "Approach",
+  "eclMenuRow": 6,
   "items": [
     {
       "challenge": "baro_ref.ogg",
       "response": ["set", "set and checked"],
       "baro_confirmation": true,
-      "label": "Barometric Reference"
+      "label": "Barometric Reference",
+      "eclRow": 0
     },
     {
       "challenge": "minimum.ogg",
       "response": ["feet", "set and checked"],
-      "label": "Minimums Reference"
+      "label": "Minimums Reference",
+      "eclRow": 2
     },
     {
       "challenge": "runway_condition.ogg",
@@ -26,12 +29,14 @@
         "ice",
         "set and checked"
       ],
-      "label": "Runway condition"
+      "label": "Runway condition",
+      "eclRow": 3
     },
     {
       "challenge": "auto_brake.ogg",
       "response": ["medium", "brake medium", "BTV", "set and checked"],
       "label": "Auto Brake",
+      "eclRow": 4,
       "validations": [
         {
           "when": { "responses": ["BTV"] },
