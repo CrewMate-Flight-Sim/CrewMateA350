@@ -2,6 +2,7 @@ import { CircleAlert, Loader2, X } from "lucide-react"
 import { useEffect, useState } from "react"
 
 import { Button } from "@/components/ui/button"
+import { useRelayPrompt } from "@/hooks/useRelayPrompt"
 import { executeChecklist } from "@/services/checklistRunner"
 import { executeFlow, recheckFailedSteps } from "@/services/flowRunner"
 import type { VoiceHintPhase } from "@/services/voiceHintResolver"
@@ -10,6 +11,7 @@ import { useFlightControlsCheckStore } from "@/store/flightControlsCheckStore"
 import { useFlowStore } from "@/store/flowStore"
 import { useFoPresenceStore } from "@/store/foPresenceStore"
 import { usePreflightTimerStore } from "@/store/preflightTimerStore"
+import { isParked, useTelemetryStore } from "@/store/telemetryStore"
 
 const MAX_PROBLEM_LINES = 3
 const RESULT_MS = 8000
@@ -35,6 +37,8 @@ export function StatusPanel({ connected, voiceEnabled, holdMuted, speechEngineEr
   const [dismissed, setDismissed] = useState<unknown>(null)
 
   const result = useRunResult()
+  const relay = useRelayPrompt()
+  const parked = useTelemetryStore(isParked)
 
   const { currentFlow } = flow
   const { currentChecklist } = checklist
@@ -52,6 +56,7 @@ export function StatusPanel({ connected, voiceEnabled, holdMuted, speechEngineEr
 
   const renderBody = () => {
     if (!connected) {
+      if (relay.step) return <RelayPrompt {...relay} />
       return (
         <div className="flex items-center gap-3">
           <Loader2 className="size-5 shrink-0 animate-spin text-progress motion-reduce:animate-none" />
@@ -151,6 +156,9 @@ export function StatusPanel({ connected, voiceEnabled, holdMuted, speechEngineEr
         />
       )
     }
+
+    // Only at the gate: once the engines run, the panel belongs to the flight
+    if (relay.step && parked) return <RelayPrompt {...relay} />
 
     if (!voiceEnabled) {
       return <Message title="The mic is off" text="Turn it on to talk to the FO, or run a flow below." />
@@ -295,6 +303,53 @@ function Phrases({ phase }: { phase: VoiceHintPhase | null }) {
         </li>
       ))}
     </ul>
+  )
+}
+
+function RelayPrompt({ step, installing, install, dismiss }: ReturnType<typeof useRelayPrompt>) {
+  if (step === "failed") {
+    return (
+      <Problem
+        title="FMS Relay not installed"
+        lines={["CrewMate couldn't copy it to your Community folder. Close MSFS and try again."]}
+        action={installing ? "Installing…" : "Try again"}
+        onAction={install}
+        onDismiss={dismiss}
+      />
+    )
+  }
+
+  if (step === "restart") {
+    return (
+      <div className="flex flex-col gap-1.5">
+        <Message title="FMS Relay installed" text="If MSFS is running, restart it to load the add-on." />
+        <Button variant="secondary" onClick={dismiss} className="h-7 self-start px-2.5 text-[13px] shadow-none">
+          Got it
+        </Button>
+      </div>
+    )
+  }
+
+  const isUpdate = step === "update"
+  return (
+    <div className="flex flex-col gap-1.5">
+      <Message
+        title={isUpdate ? "Update the FMS Relay?" : "Install the FMS Relay?"}
+        text={
+          isUpdate
+            ? "CrewMate comes with a newer version of the add-on that fills your Takeoff Plan from the FMS."
+            : "This optional MSFS 2024 add-on fills your Takeoff Plan from the FMS. You can also install it later in Settings."
+        }
+      />
+      <div className="flex gap-1.5">
+        <Button onClick={install} disabled={installing} className="h-7 px-2.5 text-[13px] shadow-none">
+          {installing ? "Installing…" : isUpdate ? "Update" : "Install"}
+        </Button>
+        <Button variant="ghost" onClick={dismiss} disabled={installing} className="h-7 px-2.5 text-[13px]">
+          {isUpdate ? "Skip this version" : "No thanks"}
+        </Button>
+      </div>
+    </div>
   )
 }
 

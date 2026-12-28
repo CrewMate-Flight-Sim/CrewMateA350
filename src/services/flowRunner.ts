@@ -50,11 +50,11 @@ async function writeSimvar(expression: string): Promise<void> {
 
 function resolveFlowOption(path: string): unknown {
   const { takeoff, landing } = usePerformanceStore.getState()
-  const { lightsControlMode } = useSettingsStore.getState()
+  const { lightsControlMode, descentWingLightsEnabled } = useSettingsStore.getState()
   const root: Record<string, unknown> = {
     takeoff,
     landing,
-    settings: { lightsControlMode }
+    settings: { lightsControlMode, descentWingLightsEnabled }
   }
   return path.split(".").reduce<unknown>((acc, key) => {
     if (!acc || typeof acc !== "object") return undefined

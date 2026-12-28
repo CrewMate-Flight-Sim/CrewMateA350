@@ -35,7 +35,7 @@ pub async fn open_settings_window(app_handle: AppHandle) -> Result<(), String> {
         "src/windows/settings/settings.html",
         "Settings",
         385.0,
-        700.0,
+        770.0,
         false,
     )
 }

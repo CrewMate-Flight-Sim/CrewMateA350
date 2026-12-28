@@ -1,8 +1,10 @@
 # Changelog
 
-## [Unreleased]
+## [1.3.0]
 
-- The Takeoff Plan had to be typed by hand - with the optional CrewMate FMS Relay add-on it now fills itself from the FMS, runway included - @marxio09dio
+- The Takeoff Plan had to be typed by hand - with the optional CrewMate FMS Relay add-on it now fills itself from the FMS, runway included; CrewMate offers to install it on first start - @marxio09dio
+- The FO always switched the wing lights on at 10,000 ft in descent, which is not standard everywhere - it can now be switched off in Settings - @marxio09dio
+- The FO could call "glide" at 50 ft, where the glideslope is no longer reliable - the call now stops below 100 ft - @marxio09dio
 
 ## [1.2.0] - 2026-12-19
 

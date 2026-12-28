@@ -26,3 +26,13 @@ export const useTelemetryStore = create<TelemetryStore>()((set) => ({
   setStatus: (status) => set({ status }),
   setAircraftTitle: (title) => set({ aircraftTitle: title })
 }))
+
+const N1_IDLE_MAX = 15
+
+export const isParked = ({ telemetry: t }: TelemetryStore) =>
+  t !== null &&
+  t.onGround > 0.5 &&
+  t.engine1N1 < N1_IDLE_MAX &&
+  t.engine2N1 < N1_IDLE_MAX &&
+  t.mixture1 < 0.5 &&
+  t.mixture2 < 0.5

@@ -1,12 +1,12 @@
 {
   "name": "crewmatea350",
   "private": true,
-  "version": "1.2.0",
+  "version": "1.3.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "voice:fetch": "powershell -NoProfile -ExecutionPolicy Bypass -File Scripts/fetch-voice.ps1",
-    "relay:build": "node fms-relay/build.mjs",
+    "relay:fetch": "powershell -NoProfile -ExecutionPolicy Bypass -File Scripts/fetch-relay.ps1",
     "build": "tsc && vite build",
     "preview": "vite preview",
     "tauri": "tauri",
