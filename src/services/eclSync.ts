@@ -4,8 +4,8 @@ import { useSettingsStore } from "@/store/settingsStore"
 import type { Checklist, ChecklistItem } from "@/types/checklist"
 
 // The aircraft only takes display clicks from the display's own page, reached through the sim's debug port
-const COHERENT_HOST = "http://127.0.0.1:19999"
 const COHERENT_URL = "ws://127.0.0.1:19999/devtools/page"
+const PAGE_ID_COUNT = 200
 const FO_MFD_WIDTH = 1638
 const SCAN_ATTEMPTS = 2
 // The webview opens connections one by one, so the last of a full scan waits about 5 s
@@ -59,11 +59,9 @@ class DisplayPage {
 
   // Page ids change every session, so the last known one is tried before all of them
   static async findFoMfd(): Promise<DisplayPage> {
-    const fetchedIds = await DisplayPage.fetchCandidateIds()
-    const fallbackIds = Array.from({ length: 200 }, (_, id) => id)
-    const idsToScan = fetchedIds.length > 0 ? fetchedIds : fallbackIds
-
-    const attempts = Array<number[]>(SCAN_ATTEMPTS).fill(idsToScan)
+    const allIds = Array.from({ length: PAGE_ID_COUNT }, (_, id) => id)
+    const attempts = Array<number[]>(SCAN_ATTEMPTS).fill(allIds)
+    // The page refuses a connection right after the last one closed, so the known id gets two tries
     if (lastFoMfdId !== null) attempts.unshift([lastFoMfdId], [lastFoMfdId])
 
     for (const ids of attempts) {
@@ -72,19 +70,6 @@ class DisplayPage {
       await delay(RETRY_DELAY_MS)
     }
     throw new Error("FO MFD page not found on port 19999")
-  }
-
-  private static async fetchCandidateIds(): Promise<number[]> {
-    try {
-      const res = await fetch(`${COHERENT_HOST}/json`)
-      const pages: Array<{ id?: string; title?: string; webSocketDebuggerUrl?: string }> = await res.json()
-      return pages
-        .filter((p) => p.title?.includes("WasmInstrument"))
-        .map((p) => Number(p.id ?? p.webSocketDebuggerUrl?.split("/").pop()))
-        .filter((id) => Number.isFinite(id))
-    } catch {
-      return []
-    }
   }
 
   private static async firstFoMfd(ids: number[]): Promise<DisplayPage | null> {
