@@ -159,7 +159,7 @@ class EclRun {
     this.enqueue(async () => {
       // The clicks of a replaced checklist must be over before this one starts
       await replaced?.queue
-      await this.open(checklist)
+      await this.open(checklist, replaced)
     })
   }
 
@@ -198,10 +198,12 @@ class EclRun {
     })
   }
 
-  private async open(checklist: Checklist): Promise<void> {
+  private async open(checklist: Checklist, replaced: EclRun | null): Promise<void> {
     await preparing
     this.page = await DisplayPage.findFoMfd()
     this.previousPage = await readSimvar("(L:INI_FMC_PAGE2)")
+    // A replaced checklist leaves the C/L page open, so the page to go back to is the one it found
+    if (replaced?.stopped && this.previousPage === CL_PAGE) this.previousPage = replaced.previousPage
 
     await setLvar(1, "INI_MCDU2_CL_MENU", "FO C/L MENU key")
     await delay(KEY_PRESS_MS)

@@ -209,8 +209,9 @@ class ChecklistRunner {
 
     store.setChecklist(checklist)
 
-    this.abortController = new AbortController()
-    const { signal } = this.abortController
+    const controller = new AbortController()
+    this.abortController = controller
+    const { signal } = controller
 
     const silent = checklist.mode === "silent"
     const ecl = startEclRun(checklist)
@@ -236,12 +237,14 @@ class ChecklistRunner {
     } catch (err) {
       ecl?.finish(false)
       if (signal.aborted) {
-        store.setExecutionState("aborted")
+        // Replaced by another checklist: the status is already about that one
+        if (!this.abortController) store.setExecutionState("aborted")
       } else {
         store.setError(String(err))
       }
     } finally {
-      this.abortController = null
+      // A replaced checklist ends after the new one started, which must stay cancellable
+      if (this.abortController === controller) this.abortController = null
     }
   }
 
