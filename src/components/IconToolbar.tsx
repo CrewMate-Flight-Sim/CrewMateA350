@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils"
 import { useFlowStore } from "@/store/flowStore"
 import { usePreflightTimerStore } from "@/store/preflightTimerStore"
 import { useSettingsStore } from "@/store/settingsStore"
-import { useTelemetryStore } from "@/store/telemetryStore"
+import { isParked, useTelemetryStore } from "@/store/telemetryStore"
 import type { VoiceMode } from "@/types/input"
 import { openLandingWindow, openSettingsWindow, openTakeoffWindow } from "@/windows/windowsHandler"
 
@@ -22,8 +22,6 @@ type IconToolbarProps = {
   holdMuted: boolean
   onToggleVoice: () => void
 }
-
-const N1_IDLE_MAX = 15
 
 const MIC_HEARD = "border-transparent bg-success text-success-foreground hover:bg-success/85"
 const MIC_ATTENTION = "border-transparent bg-destructive text-destructive-foreground hover:bg-destructive/85"
@@ -64,15 +62,7 @@ export function IconToolbar({
   const startTimer = usePreflightTimerStore((s) => s.start)
   const skipMinute = usePreflightTimerStore((s) => s.skipMinute)
   const flowRunning = useFlowStore((s) => s.executionState === "running")
-  const parked = useTelemetryStore(
-    ({ telemetry: t }) =>
-      t !== null &&
-      t.onGround > 0.5 &&
-      t.engine1N1 < N1_IDLE_MAX &&
-      t.engine2N1 < N1_IDLE_MAX &&
-      t.mixture1 < 0.5 &&
-      t.mixture2 < 0.5
-  )
+  const parked = useTelemetryStore(isParked)
   const timerBlocked = !connected || flowRunning || !parked
 
   const getMicState = (): MicState => {

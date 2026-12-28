@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { NativeSelect } from "@/components/ui/native-select"
 import { useCloseOnEscape } from "@/hooks/useCloseOnEscape"
+import { useMatchesFms } from "@/hooks/useFmsTakeoff"
 import { usePerformanceStore } from "@/store/performanceStore"
 
 const V_SPEED_MIN = 100
@@ -21,6 +22,8 @@ export function TakeoffWindow() {
   const { takeoff, setTakeoffData } = usePerformanceStore()
   const [editing, setEditing] = useState<VSpeed | null>(null)
   const vSpeedsRef = useRef<HTMLDivElement>(null)
+
+  const matchesFms = useMatchesFms(takeoff)
 
   useCloseOnEscape()
 
@@ -158,7 +161,10 @@ export function TakeoffWindow() {
       </div>
 
       <p id="speed-warning" aria-live="polite" className="h-4 text-[13px] leading-4 text-danger">
-        {getWarning()}
+        {getWarning() ||
+          (matchesFms !== null && (
+            <span className="text-muted-foreground">{matchesFms ? "From FMS" : "Differs from the FMS"}</span>
+          ))}
       </p>
 
       <Button onClick={() => getCurrentWindow().close()} className="mt-auto w-full">

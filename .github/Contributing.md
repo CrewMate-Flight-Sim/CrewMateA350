@@ -34,7 +34,7 @@ Run the app in development
 npm run tauri dev
 ```
 
-The first run downloads the pinned speech engine (`npm run voice:fetch`, called automatically before dev and build). Run it once by hand before `cargo check` in a fresh clone, because the Tauri build needs the engine exe in `src-tauri/bin`.
+The first run downloads the pinned speech engine (`npm run voice:fetch`, called automatically before dev and build). It also downloads the FMS Relay add-on (`npm run relay:fetch`). Run both once by hand before `cargo check` in a fresh clone, because the Tauri build needs the engine exe in `src-tauri/bin` and the add-on in `src-tauri/Relay`.
 
 Build a packaged app
 
@@ -83,6 +83,16 @@ The engine version this app uses is pinned in `voice.version`. To move to a newe
 
 To try an engine build that isn't released yet, build it in CrewMate-Voice and set `CREWMATE_VOICE_DIST` to its `dist/` folder before `npm run tauri dev`. Remove the variable afterwards; never ship a build made that way.
 
+## FMS Relay add-on
+
+The optional MSFS 2024 add-on that fills the Takeoff Plan from the FMS lives in [CrewMate-INI-Relay](https://github.com/CrewMate-Flight-Sim/CrewMate-INI-Relay), shared by the CrewMate apps for iniBuilds aircraft. Its README explains how it works and lists the `L:CREWMATE_FMS_*` variables it writes. Changes to the add-on go there.
+
+This app only reads those variables: they are in `SIM_VARS` in `src/hooks/useSimConnection.ts`, and `src/hooks/useFmsTakeoff.ts` fills the plan from them. To test that code, install the add-on, load the A350 and check that the Takeoff Plan matches the FMS.
+
+The app ships with the add-on and copies it to the Community folder (`src-tauri/src/relay.rs`) when the user accepts the offer in the main window (`src/hooks/useRelayPrompt.ts`) or clicks the button in Settings. The version is pinned in `relay.version`. `npm run relay:fetch`, called automatically before dev and build, downloads that [release](https://github.com/CrewMate-Flight-Sim/CrewMate-INI-Relay/releases), checks it against its `SHA256SUMS` and unpacks it into `src-tauri/Relay` (gitignored).
+
+To move to a newer release, put its version in `relay.version` (without the `v`), run `npm run relay:fetch` and test it in the sim. To try a build that isn't released yet, set `CREWMATE_RELAY_DIST` to the `dist/` folder of your CrewMate-INI-Relay clone. Remove the variable afterwards; never ship a build made that way.
+
 ## Commands reference
 
 - `format` — Run Prettier across the entire repo to apply formatting, then run `cargo fmt` to format Rust code in `src-tauri`.
@@ -112,6 +122,7 @@ npm run check
 - Voice code: `src/voice/`
 - Native/Tauri: this app's config and windows in `src-tauri/`; shared backend logic in [CrewMate-Core](https://github.com/CrewMate-Flight-Sim/CrewMate-Core)
 - Voice grammar and training phrases: `voice/`
+- FMS Relay add-on for MSFS: [CrewMate-INI-Relay](https://github.com/CrewMate-Flight-Sim/CrewMate-INI-Relay)
 
 ## Pull Request process and checklist
 

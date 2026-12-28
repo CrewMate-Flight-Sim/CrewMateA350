@@ -34,6 +34,8 @@ Scripts/.env
 src-tauri/bin/*.exe
 src-tauri/bin/grammar.xml
 src-tauri/Trainer/
+# FMS Relay add-on, fetched by Scripts/fetch-relay.ps1
+src-tauri/Relay/
 # Local CrewMate-Core override for testing an untagged core (see Contributing.md)
 src-tauri/.cargo/
 

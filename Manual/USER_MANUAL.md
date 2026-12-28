@@ -25,6 +25,24 @@
 - **Set up Windows Speech Recognition once** before using the Voice Trainer. The trainer teaches Windows your voice, and Windows needs an existing speech profile to train. If the setup has never been run, there is no profile and training cannot start.
 - To use the trainer app, set your Display Language to EN‑US while training (you can change it back afterward).
 
+### FMS Relay Add-on (optional)
+
+The CrewMate FMS Relay is a small MSFS add-on that fills the Takeoff Plan from the FMS: V1, VR, V2, flaps, thrust, packs, anti ice and the departure runway. Without it, CrewMate works the same and you type the plan yourself.
+
+1. When CrewMate asks **Install the FMS Relay?** in the main window, click **Install**. It copies the add-on to your MSFS 2024 Community folder.
+2. If MSFS is running, restart it.
+
+CrewMate asks this once, only if it finds MSFS 2024, and only while the aircraft is not loaded or is parked with the engines off. If you clicked **No thanks**, you can still install it from **Settings**, next to **FMS Relay**.
+
+When a CrewMate update brings a newer add-on, CrewMate asks again. Click **Update** and restart MSFS. To remove the add-on, delete the `crewmate-fms-relay` folder from your Community folder.
+
+There is nothing else to set up, and the same add-on serves every CrewMate app for iniBuilds aircraft. To check it, open **CrewMate Relay** on the MSFS tablet: it shows **Receiving FMS data** and the values it reads once the A350 is loaded.
+
+- The runway is filled as soon as it is selected in the FMS. The rest is filled once the FMS has V1, VR, V2 and the takeoff flaps.
+- A value you change in the Takeoff Plan stays until the FMS changes. The window shows **From FMS** or **Differs from the FMS**.
+- The FMS has one option for packs OFF and APU. CrewMate fills it as OFF, and keeps **APU TO PACK** if you selected it.
+- Landing data is not filled. Enter it in the Landing Plan.
+
 ### Voice Modes
 
 CrewMate A350 supports two voice recognition modes, chosen with **Voice mode** in Settings:
@@ -60,22 +78,24 @@ CrewMate does not take the key or button away from MSFS, so pick one that is not
 
 ### Settings
 
-| Setting                                      | What it does                                                                                                                                       |
-| -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Copilot**                                  | Which voice the FO speaks with (Jenny, Aria, Guy, Christopher).                                                                                    |
-| **Ground engineer**                          | The voice used by the ground engineer on the interphone.                                                                                           |
-| **Output device**                            | Where the FO's audio is played. Useful if you keep the sim on one device and voices on another.                                                    |
-| **Input device**                             | Which microphone the speech engine listens to.                                                                                                     |
-| **Sound volume**                             | How loud the FO's audio is (0–200; above 100 amplifies).                                                                                           |
-| **Required confidence**                      | How confident the engine must be before accepting a command (50–100). Lower is more tolerant and may accept the wrong command; higher is stricter. |
-| **Voice mode**                               | **Always listening** or **Push-to-talk**. See [Voice Modes](#voice-modes).                                                                         |
-| **PTT button**                               | The key or button held to talk in Push-to-talk mode.                                                                                               |
-| **Mic on/off**                               | A key or button that switches the mic on and off, like the toolbar mic.                                                                            |
-| **Hold to mute**                             | A key or button that mutes the mic while held, for example while talking to ATC.                                                                   |
-| **Hold checklist on incorrect item**         | On: the FO repeats the challenge until the item is answered correctly. Off: the item is skipped and the checklist moves on.                        |
-| **Auto ground lights control**               | On: the FO operates landing, taxi and strobe lights during the flows. Off: the lights are left to you.                                             |
-| **5 minutes cool down (for engine shutoff)** | On: the FO refuses to shut an engine down until five minutes have passed since landing, and says so. Off: engines can be shut down at any time.    |
-| **Approach deviation calls**                 | On: the FO calls speed, sink rate, bank, pitch, localizer and glide deviations between 1,000 ft and 50 ft. Off: no deviation calls.                |
+| Setting                                      | What it does                                                                                                                                               |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Copilot**                                  | Which voice the FO speaks with (Jenny, Aria, Guy, Christopher).                                                                                            |
+| **Ground engineer**                          | The voice used by the ground engineer on the interphone.                                                                                                   |
+| **Output device**                            | Where the FO's audio is played. Useful if you keep the sim on one device and voices on another.                                                            |
+| **Input device**                             | Which microphone the speech engine listens to.                                                                                                             |
+| **Sound volume**                             | How loud the FO's audio is (0–200; above 100 amplifies).                                                                                                   |
+| **Required confidence**                      | How confident the engine must be before accepting a command (50–100). Lower is more tolerant and may accept the wrong command; higher is stricter.         |
+| **Voice mode**                               | **Always listening** or **Push-to-talk**. See [Voice Modes](#voice-modes).                                                                                 |
+| **PTT button**                               | The key or button held to talk in Push-to-talk mode.                                                                                                       |
+| **Mic on/off**                               | A key or button that switches the mic on and off, like the toolbar mic.                                                                                    |
+| **Hold to mute**                             | A key or button that mutes the mic while held, for example while talking to ATC.                                                                           |
+| **Hold checklist on incorrect item**         | On: the FO repeats the challenge until the item is answered correctly. Off: the item is skipped and the checklist moves on.                                |
+| **Auto ground lights control**               | On: the FO operates landing, taxi and strobe lights during the flows. Off: the lights are left to you.                                                     |
+| **Wing lights on at 10,000 ft in descent**   | On: the FO switches the wing lights on in the 10,000 ft descent flow. Off: the FO leaves them as they are.                                                 |
+| **5 minutes cool down (for engine shutoff)** | On: the FO refuses to shut an engine down until five minutes have passed since landing, and says so. Off: engines can be shut down at any time.            |
+| **Approach deviation calls**                 | On: the FO calls speed, sink rate, bank, pitch, localizer and glide deviations between 1,000 ft and 50 ft (glide down to 100 ft). Off: no deviation calls. |
+| **FMS Relay**                                | Installs or updates the optional [FMS Relay add-on](#fms-relay-add-on-optional).                                                                           |
 
 ---
 
@@ -92,7 +112,7 @@ This tutorial assumes you are parked at the gate with engines off. You are the C
 - 44 min: PM departs for external walkaround. PF starts cockpit preparation.
   ![Cockpit Preparation flow pattern](Images/COCKPIT%20PREPARATION%20FLOW%20PATTERN.png)
 - 35 min: PM returns and starts cockpit preparation on the right-hand side. The FO reports the walkaround: "all good, no issues found", or each worn tyre or brake by gear (nose, left main, right main) followed by "we need maintenance". Worn means red on the EFB maintenance page.
-- 25 min: PF conducts the departure briefing (enter takeoff data in the Takeoff Performance window, including the departure **Runway**, which the FO reads back on the LINE-UP checklist, and the **Flaps** set in the FMS, which the FO sets in the AFTER START flow and checks on the TAXI checklist). With Flaps left empty the FO says "check flaps" and does not move the lever. The plan keeps its values between flights, so check the flaps each time.
+- 25 min: PF conducts the departure briefing (enter takeoff data in the Takeoff Performance window, including the departure **Runway**, which the FO reads back on the LINE-UP checklist, and the **Flaps** set in the FMS, which the FO sets in the AFTER START flow and checks on the TAXI checklist). With Flaps left empty the FO says "check flaps" and does not move the lever. The plan keeps its values between flights, so check the flaps each time. The optional [FMS Relay add-on](#fms-relay-add-on-optional) fills this window from the FMS.
 - 20 min: PF calls for the COCKPIT PREPARATION checklist.
 - 5 min: PM closes the table, and a reminder to start the APU is shown.
 - 1 min: CrewMate closes the cockpit door. PF and PM perform before start flow, after that PF calls for the BEFORE START checklist.
@@ -153,13 +173,15 @@ The before start flow takes TCAS out of standby and sets the transponder mode, t
 
 ### 10k Descent
 
+- Besides the items below, the FO stows the table and switches the wing lights on. If wing lights are not part of your procedures, switch off **Wing lights on at 10,000 ft in descent** in Settings.
+
 ![10k descent flow pattern](Images/AT%2010%20000%20FT%20AAL%20DES%20FLOW%20PATTERN.png)
 
 ### Approach
 
 - After passing the transition level call for "set altimeters/QNH", complete the APPROACH checklist.
 - The transition altitude and transition level calls are skipped when the altimeter has already been set, so setting standard early does not produce a redundant call later.
-- Between 1,000 ft and 50 ft radio altitude with the gear down, the FO calls the FCOM approach deviations: "speed" (below the speed target -5 kt or above +10 kt), "sink rate" (more than 1,000 ft/min), "bank" (more than 6°), "pitch" (above 10° or below 0°), "localizer" (more than ½ dot) and "glide" (more than 1 dot), both ILS only. Each call is made once and again only after the value has come back inside the limit. They stop after a go-around until the next approach, and can be switched off in Settings.
+- Between 1,000 ft and 50 ft radio altitude with the gear down, the FO calls the FCOM approach deviations: "speed" (below the speed target -5 kt or above +10 kt), "sink rate" (more than 1,000 ft/min), "bank" (more than 6°), "pitch" (above 10° or below 0°), "localizer" (more than ½ dot) and "glide" (more than 1 dot, not below 100 ft), both ILS only. Each call is made once and again only after the value has come back inside the limit. They stop after a go-around until the next approach, and can be switched off in Settings.
 
 ### Landing
 
@@ -509,6 +531,15 @@ Run silently — the FO checks signs on or auto, spoilers armed, flaps and gear 
 **The FO ignores everything I say before departure**
 
 - Between T-44 and T-35 on the preflight timer the FO is outside on the walkaround and does not answer. The **FO outside** indicator is shown while this is the case. Ground engineer calls still work.
+
+**CrewMate says "FMS Relay not installed"**
+
+- CrewMate could not copy the add-on to your Community folder. Close MSFS and click **Try again**.
+
+**The Takeoff Plan doesn't fill from the FMS**
+
+- This needs the optional [FMS Relay add-on](#fms-relay-add-on-optional). Open **CrewMate Relay** on the MSFS tablet. If the app is missing, check that **FMS Relay** says **Installed** in CrewMate's Settings and restart MSFS.
+- If it shows **Receiving FMS data**, check that V1, VR, V2 and the takeoff flaps are entered in the FMS.
 
 **The FO keeps repeating the challenge**
 

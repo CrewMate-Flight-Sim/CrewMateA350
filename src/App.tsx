@@ -12,6 +12,7 @@ import { useAutoFlows } from "@/hooks/useAutoFlows"
 import { useBaroSync } from "@/hooks/useBaroSync"
 import { useCallouts } from "@/hooks/useCallouts"
 import { useCloseConfirm } from "@/hooks/useCloseConfirm"
+import { useFmsTakeoff } from "@/hooks/useFmsTakeoff"
 import { usePreflightTimer } from "@/hooks/usePreflightTimer"
 import { useSimConnection } from "@/hooks/useSimConnection"
 import { useSpeechCommands } from "@/hooks/useSpeechCommands"
@@ -25,6 +26,7 @@ import "./App.css"
 function App() {
   useSimConnection()
   useBaroSync()
+  useFmsTakeoff()
 
   const status = useTelemetryStore((state) => state.status)
   const connected = status === "connected"

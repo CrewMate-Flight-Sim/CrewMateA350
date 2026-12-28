@@ -29,7 +29,15 @@
 
 1. Install the .msi package
 2. Open the CrewMate.exe (the voice recognition engine will start automatically)
-3. Download and activate a voice model from the settings window
+3. Load the A350 in the simulator. CrewMate connects on its own
+
+### Optional: FMS Relay add-on
+
+A small MSFS 2024 add-on that fills the Takeoff Plan from the A350's FMS (runway, V-speeds, flaps, thrust, packs and anti ice). CrewMate works without it.
+
+It comes with CrewMate, which offers to install it the first time you start it. You can also install it later from Settings. Restart MSFS afterwards. The same add-on serves every CrewMate app for iniBuilds aircraft, so you only install it once.
+
+See the [manual](Manual/USER_MANUAL.md#fms-relay-add-on-optional) for what it fills and how to check it. Its source is in [CrewMate-INI-Relay](https://github.com/CrewMate-Flight-Sim/CrewMate-INI-Relay).
 
 ## Requirements
 
