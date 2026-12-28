@@ -29,7 +29,7 @@
 
 1. Install the .msi package
 2. Open the CrewMate.exe (the voice recognition engine will start automatically)
-3. Download and activate a voice model from the settings window
+3. Load the A350 in the simulator. CrewMate connects on its own
 
 ### Optional: FMS Relay add-on
 

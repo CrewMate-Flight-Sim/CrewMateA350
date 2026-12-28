@@ -89,7 +89,7 @@ The optional MSFS 2024 add-on that fills the Takeoff Plan from the FMS lives in 
 
 This app only reads those variables: they are in `SIM_VARS` in `src/hooks/useSimConnection.ts`, and `src/hooks/useFmsTakeoff.ts` fills the plan from them. To test that code, install the add-on, load the A350 and check that the Takeoff Plan matches the FMS.
 
-The app ships with the add-on and copies it to the Community folder from Settings (`src-tauri/src/relay.rs`). The version is pinned in `relay.version`. `npm run relay:fetch`, called automatically before dev and build, downloads that [release](https://github.com/CrewMate-Flight-Sim/CrewMate-INI-Relay/releases), checks it against its `SHA256SUMS` and unpacks it into `src-tauri/Relay` (gitignored).
+The app ships with the add-on and copies it to the Community folder (`src-tauri/src/relay.rs`) when the user accepts the offer in the main window (`src/hooks/useRelayPrompt.ts`) or clicks the button in Settings. The version is pinned in `relay.version`. `npm run relay:fetch`, called automatically before dev and build, downloads that [release](https://github.com/CrewMate-Flight-Sim/CrewMate-INI-Relay/releases), checks it against its `SHA256SUMS` and unpacks it into `src-tauri/Relay` (gitignored).
 
 To move to a newer release, put its version in `relay.version` (without the `v`), run `npm run relay:fetch` and test it in the sim. To try a build that isn't released yet, set `CREWMATE_RELAY_DIST` to the `dist/` folder of your CrewMate-INI-Relay clone. Remove the variable afterwards; never ship a build made that way.
 

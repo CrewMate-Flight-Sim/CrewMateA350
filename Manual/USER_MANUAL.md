@@ -32,7 +32,7 @@ The CrewMate FMS Relay is a small MSFS add-on that fills the Takeoff Plan from t
 1. When CrewMate asks **Install the FMS Relay?** in the main window, click **Install**. It copies the add-on to your MSFS 2024 Community folder.
 2. If MSFS is running, restart it.
 
-CrewMate asks this once, and only while the aircraft is not loaded or is parked with the engines off. If you clicked **No thanks**, you can still install it from **Settings**, next to **FMS Relay**.
+CrewMate asks this once, only if it finds MSFS 2024, and only while the aircraft is not loaded or is parked with the engines off. If you clicked **No thanks**, you can still install it from **Settings**, next to **FMS Relay**.
 
 When a CrewMate update brings a newer add-on, CrewMate asks again. Click **Update** and restart MSFS. To remove the add-on, delete the `crewmate-fms-relay` folder from your Community folder.
 
@@ -172,6 +172,8 @@ The before start flow takes TCAS out of standby and sets the transponder mode, t
 ![PF Descent preparation items](Images/PF%20DESCENT%20PREP%20ITEMS.png)
 
 ### 10k Descent
+
+- Besides the items below, the FO stows the table and switches the wing lights on. If wing lights are not part of your procedures, switch off **Wing lights on at 10,000 ft in descent** in Settings.
 
 ![10k descent flow pattern](Images/AT%2010%20000%20FT%20AAL%20DES%20FLOW%20PATTERN.png)
 
@@ -529,6 +531,10 @@ Run silently — the FO checks signs on or auto, spoilers armed, flaps and gear 
 **The FO ignores everything I say before departure**
 
 - Between T-44 and T-35 on the preflight timer the FO is outside on the walkaround and does not answer. The **FO outside** indicator is shown while this is the case. Ground engineer calls still work.
+
+**CrewMate says "FMS Relay not installed"**
+
+- CrewMate could not copy the add-on to your Community folder. Close MSFS and click **Try again**.
 
 **The Takeoff Plan doesn't fill from the FMS**
 
