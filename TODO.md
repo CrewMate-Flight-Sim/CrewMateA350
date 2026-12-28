@@ -10,10 +10,6 @@ Ideas and half-finished work, roughly in order of payoff.
   `point.ogg` and `tons.ogg` stay unused.
 - **ECAM / abnormal procedures** — no LVars for it.
 - **Approach briefing readback** — the briefing is the user's job.
-- **SURV page ALT RPTG / ADS-B RPTG / ADS-B TRAFFIC** — not reachable. No LVar,
-  no Input Event, no H-var, no custom event; the WASM handles those buttons with
-  an x/y hit test (`SurvControlsBox::CheckClicked`). Confirmed by an isolated
-  before/after LVar dump where the button visibly toggled and nothing changed.
 - **AUTOBRAKE OFF callout** — the aircraft plays its own AUTO BRAKE OFF aural
   when the autobrake disconnects, and the FCOM has the PM call auto callouts
   only when they are inoperative (PRO-NOR-SCO note 2).

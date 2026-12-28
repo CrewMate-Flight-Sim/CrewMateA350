@@ -17,6 +17,7 @@ export interface FlowStep {
   release?: string
   timeout_ms?: number
   flaps_lever?: boolean
+  surv?: "defaults" | "xpdr_standby"
 }
 
 export interface Flow {

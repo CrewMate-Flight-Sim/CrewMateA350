@@ -3,6 +3,7 @@ import { delay } from "@/lib/utils"
 import { moveFlapsLever } from "@/services/flapsLever"
 import { getFlowById, resolveFlow } from "@/services/flowLoader"
 import { playSound, playSoundAndWait } from "@/services/playSounds"
+import { selectSurvDefaults, selectXpdrStandby } from "@/services/survPage"
 import { useFlowStore } from "@/store/flowStore"
 import { usePerformanceStore } from "@/store/performanceStore"
 import { useSettingsStore } from "@/store/settingsStore"
@@ -312,6 +313,13 @@ class FlowRunner {
       return
     }
 
+    if (step.surv) {
+      const selected = await (step.surv === "defaults" ? selectSurvDefaults() : selectXpdrStandby())
+      signal.throwIfAborted()
+      setStepStatus(index, selected ? "done" : "failed")
+      return
+    }
+
     const expectedValue = toNumber(step.expect)
     // An unresolved target, like takeoff flaps left empty in the Takeoff Plan, gives the FO nothing to set
     if (Number.isNaN(expectedValue)) {
@@ -499,6 +507,8 @@ export async function recheckFailedSteps(): Promise<void> {
   if (!currentFlow) return
 
   for (const [i, step] of currentFlow.steps.entries()) {
+    // Most SURV buttons can't be read, so there is no way to tell that a failed step was fixed by hand
+    if (step.surv) continue
     if (stepStatuses[i] !== "failed" || !simvarMatchesExpected(await readSimvar(step.read), step.expect)) continue
     const now = useFlowStore.getState()
     // A flow started during the read has its own steps

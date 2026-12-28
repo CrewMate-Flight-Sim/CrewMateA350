@@ -64,10 +64,11 @@
       "expect": 0
     },
     {
-      "label": "XPDR",
-      "read": "(L:INI_TCAS_STBY_STATE)",
-      "on": "0 (>L:INI_TCAS_STBY_STATE)",
-      "expect": 0
+      "label": "SURV MCDU",
+      "read": "(L:INI_MCDU2_SURV)",
+      "on": "1 (>L:INI_MCDU2_SURV)",
+      "expect": 1,
+      "skip_verify": true
     },
     {
       "label": "Dome on",
@@ -104,6 +105,13 @@
       "read": "(L:INI_tcas_mode_pedestal)",
       "on": "0 (>L:INI_tcas_mode_pedestal)",
       "expect": 0
+    },
+    {
+      "label": "SURV XPDR Standby",
+      "read": "(L:INI_TCAS_STBY_STATE)",
+      "on": "",
+      "expect": 0,
+      "surv": "xpdr_standby"
     },
     {
       "label": "XPDR STBY",

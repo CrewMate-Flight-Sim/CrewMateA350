@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- The aircraft's own checklist had to be ticked by hand while the FO read it - the FO now opens it on the right MFD, ticks each item as you answer and completes it; you can switch this off in Settings - @marxio09dio
+- If you started a checklist while another was running, you could not cancel the new one - "cancel checklist" and the stop button now work - @marxio09dio
+- ALT RPTG, ADS-B RPTG and ADS-B TRAFFIC had to be switched on by hand - the FO now presses DEFAULT SETTINGS on the SURV page during the before start flow - @marxio09dio
+- ALT RPTG and ADS-B TRAFFIC stayed on after shutdown - the shutdown flow now sets XPDR to STBY on the SURV page, which turns both off - @marxio09dio
+
 ## [1.3.0] - 2026-12-28
 
 - The Takeoff Plan had to be typed by hand - with the optional CrewMate FMS Relay add-on it now fills itself from the FMS, runway included; CrewMate offers to install it on first start - @marxio09dio
