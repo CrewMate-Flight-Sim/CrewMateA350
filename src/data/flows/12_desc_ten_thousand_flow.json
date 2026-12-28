@@ -18,7 +18,11 @@
       "label": "Wing Lights",
       "read": "(L:INI_LIGHTS_WING)",
       "on": "1 (>L:INI_LIGHTS_WING)",
-      "expect": 1
+      "expect": 1,
+      "only_if": {
+        "option": "settings.descentWingLightsEnabled",
+        "one_of": [true]
+      }
     },
     {
       "label": "Seat belts",

@@ -15,6 +15,8 @@ import { cn } from "@/lib/utils"
 import { useSettingsStore } from "@/store/settingsStore"
 import type { InputBinding, VoiceMode } from "@/types/input"
 
+import { RelayRow } from "./RelayRow"
+
 type BindingTarget = "ptt" | "toggle" | "holdMute"
 
 const openManual = () => {
@@ -51,6 +53,9 @@ export function SettingsWindow() {
   const setDeviationCallsEnabled = useSettingsStore((s) => s.setDeviationCallsEnabled)
   const eclTickingEnabled = useSettingsStore((s) => s.eclTickingEnabled)
   const setEclTickingEnabled = useSettingsStore((s) => s.setEclTickingEnabled)
+
+  const descentWingLightsEnabled = useSettingsStore((s) => s.descentWingLightsEnabled)
+  const setDescentWingLightsEnabled = useSettingsStore((s) => s.setDescentWingLightsEnabled)
 
   const holdOnIncorrect = useSettingsStore((s) => s.holdOnIncorrect)
   const setHoldOnIncorrect = useSettingsStore((s) => s.setHoldOnIncorrect)
@@ -278,6 +283,12 @@ export function SettingsWindow() {
           onChange={(checked) => setLightsControlMode(checked ? "virtual" : "user")}
         />
         <CheckboxRow
+          id="descentWingLightsEnabled"
+          label="Wing lights on at 10,000 ft in descent"
+          checked={descentWingLightsEnabled}
+          onChange={setDescentWingLightsEnabled}
+        />
+        <CheckboxRow
           id="postLandingShutdownEnabled"
           label="5 minutes cool down (for engine shutoff)"
           checked={postLandingShutdownEnabled}
@@ -295,6 +306,7 @@ export function SettingsWindow() {
           checked={eclTickingEnabled}
           onChange={setEclTickingEnabled}
         />
+        <RelayRow />
       </Section>
 
       <div className="mt-auto flex gap-2">

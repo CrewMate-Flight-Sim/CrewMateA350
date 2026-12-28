@@ -27,6 +27,7 @@ interface SettingsStore {
   postLandingShutdownEnabled: boolean
   deviationCallsEnabled: boolean
   eclTickingEnabled: boolean
+  descentWingLightsEnabled: boolean
   alwaysOnTop: boolean
   setVoiceEnabled: (enabled: boolean) => void
   setVoiceMode: (mode: VoiceMode) => void
@@ -44,6 +45,7 @@ interface SettingsStore {
   setPostLandingShutdownEnabled: (enabled: boolean) => void
   setDeviationCallsEnabled: (enabled: boolean) => void
   setEclTickingEnabled: (enabled: boolean) => void
+  setDescentWingLightsEnabled: (enabled: boolean) => void
   setAlwaysOnTop: (enabled: boolean) => void
 }
 
@@ -99,6 +101,7 @@ export const useSettingsStore = create<SettingsStore>()(
         postLandingShutdownEnabled: true,
         deviationCallsEnabled: true,
         eclTickingEnabled: true,
+        descentWingLightsEnabled: true,
         alwaysOnTop: false,
 
         setVoiceEnabled: (enabled) => {
@@ -140,6 +143,7 @@ export const useSettingsStore = create<SettingsStore>()(
         setPostLandingShutdownEnabled: (enabled) => update({ postLandingShutdownEnabled: enabled }),
         setDeviationCallsEnabled: (enabled) => update({ deviationCallsEnabled: enabled }),
         setEclTickingEnabled: (enabled) => update({ eclTickingEnabled: enabled }),
+        setDescentWingLightsEnabled: (enabled) => update({ descentWingLightsEnabled: enabled }),
         // Only the main window has this button, so there is no other window to tell
         setAlwaysOnTop: (enabled) => set({ alwaysOnTop: enabled })
       }
