@@ -158,7 +158,7 @@ export function resolveVoiceHints(args: ResolveVoiceHintsArgs): VoiceHintPhase |
   const slowGround = ias <= LINEUP_MAX_IAS
 
   // Parking, then securing — released once a new preflight starts
-  if (lastFl === "shutdown" && !preflightTimerRunning) {
+  if ((lastFl === "shutdown" || lastFl === "securing_aircraft") && !preflightTimerRunning) {
     const parked = lastCl === "parking"
     return {
       id: parked ? "securing" : "parking",

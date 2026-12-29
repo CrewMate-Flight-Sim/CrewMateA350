@@ -211,6 +211,12 @@ class FlowRunner {
       return "The engines can't be shut down in flight."
     }
 
+    // This flow turns off crew oxygen, the emergency lights and the APU
+    if (flowId === "securing_aircraft") {
+      const secured = telemetry && telemetry.onGround >= 0.5 && telemetry.mixture1 < 0.5 && telemetry.mixture2 < 0.5
+      if (!secured) return "The aircraft can only be secured on the ground with the engines off."
+    }
+
     if (settings.postLandingShutdownEnabled && this.postLandingTimer.isActive && BLOCKED_FLOWS.has(flowId)) {
       await playSound("five_minutes_not_passed.ogg")
       return "The engines are still cooling down after landing."
@@ -253,12 +259,14 @@ class FlowRunner {
     store.setFlow(flow)
     store.setExecutionState("running")
 
-    this.abortController = new AbortController()
-    const { signal } = this.abortController
+    const controller = new AbortController()
+    this.abortController = controller
+    const { signal } = controller
 
     try {
       await this.playFlowStartSound(flow, signal)
       await this.runSteps(flow, signal)
+      signal.throwIfAborted()
 
       useFlowStore.getState().setExecutionState("completed")
       this.onFlowCompleted(flow)
@@ -266,13 +274,15 @@ class FlowRunner {
       await this.playFlowEndSound(flow)
     } catch (err) {
       if (signal.aborted) {
-        useFlowStore.getState().setExecutionState("aborted")
+        // If another flow replaced this one, the status already belongs to the new flow
+        if (!this.abortController) useFlowStore.getState().setExecutionState("aborted")
       } else {
         useFlowStore.getState().setError(err instanceof Error ? err.message : String(err))
         useFlowStore.getState().setExecutionState("error")
       }
     } finally {
-      this.abortController = null
+      // A replaced flow can end after the new one starts, and must not clear the new one's controller
+      if (this.abortController === controller) this.abortController = null
     }
   }
 
@@ -443,6 +453,7 @@ class FlowRunner {
       // A quick step may check at once, but retries still give the sim time to report the new value
       if (attempt > 0 || !step.skip_delay) await delay(STEP_VERIFY.DELAY)
       const newValue = await readSimvar(step.read)
+      signal.throwIfAborted()
       if (simvarMatchesExpected(newValue, expectedValue)) {
         verified = true
         break

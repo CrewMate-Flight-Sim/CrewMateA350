@@ -1,0 +1,79 @@
+{
+  "id": "securing_aircraft",
+  "name": "Securing the Aircraft",
+  "sound_start": "check.ogg",
+  "steps": [
+    {
+      "label": "Oxygen Crew Supply",
+      "read": "(L:INI_CREW_SUPPLY)",
+      "on": "0 (>L:INI_CREW_SUPPLY)",
+      "expect": 0
+    },
+    {
+      "label": "Beacon",
+      "read": "(L:INI_LIGHTS_BEACON)",
+      "on": "0 (>L:INI_LIGHTS_BEACON)",
+      "expect": 0
+    },
+    {
+      "label": "Strobe Lights",
+      "read": "(L:INI_LIGHTS_STROBE)",
+      "on": "2 (>L:INI_LIGHTS_STROBE)",
+      "expect": 2
+    },
+    {
+      "label": "Nav Lights",
+      "read": "(L:INI_LIGHTS_NAV)",
+      "on": "2 (>L:INI_LIGHTS_NAV)",
+      "expect": 2
+    },
+    {
+      "label": "Logo Lights",
+      "read": "(L:INI_LIGHTS_LOGO)",
+      "on": "2 (>L:INI_LIGHTS_LOGO)",
+      "expect": 2
+    },
+    {
+      "label": "Wing Lights",
+      "read": "(L:INI_LIGHTS_WING)",
+      "on": "0 (>L:INI_LIGHTS_WING)",
+      "expect": 0
+    },
+    {
+      "label": "APU Bleed",
+      "read": "(L:INI_AIR_BLEED_APU)",
+      "on": "0 (>L:INI_AIR_BLEED_APU)",
+      "expect": 0
+    },
+    {
+      "label": "APU",
+      "read": "(L:INI_APU_MASTER_SWITCH)",
+      "on": "0 (>L:INI_APU_MASTER_SWITCH)",
+      "expect": 0
+    },
+    {
+      "label": "Emer Exit Lights",
+      "read": "(L:INI_EMER_EXIT_SWITCH)",
+      "on": "2 (>L:INI_EMER_EXIT_SWITCH)",
+      "expect": 2
+    },
+    {
+      "label": "Seat Belts Signs",
+      "read": "(L:INI_SEATBELTS_SWITCH)",
+      "on": "2 (>L:INI_SEATBELTS_SWITCH)",
+      "expect": 2
+    },
+    {
+      "label": "No Smoking Signs",
+      "read": "(L:INI_NO_SMOKING_SWITCH)",
+      "on": "2 (>L:INI_NO_SMOKING_SWITCH)",
+      "expect": 2
+    },
+    {
+      "label": "No Mobile Signs",
+      "read": "(L:INI_SIGNS_NO_MOBILE)",
+      "on": "2 (>L:INI_SIGNS_NO_MOBILE)",
+      "expect": 2
+    }
+  ]
+}

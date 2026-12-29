@@ -16,7 +16,11 @@ const PHASES: { id: FlowPhase; label: string; flowIds: string[] }[] = [
     label: "In flight",
     flowIds: ["packs_on", "after_takeoff", "climb_ten_thousand_flow", "desc_ten_thousand_flow", "landing"]
   },
-  { id: "arrival", label: "After landing", flowIds: ["after_landing", "shutdown_eng1", "shutdown_eng2", "shutdown"] }
+  {
+    id: "arrival",
+    label: "After landing",
+    flowIds: ["after_landing", "shutdown_eng1", "shutdown_eng2", "shutdown", "securing_aircraft"]
+  }
 ]
 
 const ARRIVAL_AFTER = new Set(["desc_ten_thousand_flow", "landing", "after_landing", "shutdown_eng1", "shutdown_eng2"])

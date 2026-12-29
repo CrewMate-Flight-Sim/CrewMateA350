@@ -1,16 +1,14 @@
-import { listen } from "@tauri-apps/api/event"
-
-import { readSimvar } from "@/API/simvarApi"
 import { delay } from "@/lib/utils"
+import { findPassingRule } from "@/services/checklistChecks"
 import { getChecklistById } from "@/services/checklistLoader"
+import { playReadback } from "@/services/checklistReadbacks"
+import { waitForValidResponse } from "@/services/checklistSpeech"
 import { startEclRun } from "@/services/eclSync"
-import { playSound, playSoundAndWait, playSoundSequence, waitForSoundFinished } from "@/services/playSounds"
+import { playSound, playSoundAndWait, waitForSoundFinished } from "@/services/playSounds"
 import { useChecklistStore } from "@/store/checklistStore"
-import { usePerformanceStore } from "@/store/performanceStore"
 import { useSettingsStore } from "@/store/settingsStore"
-import { useTelemetryStore } from "@/store/telemetryStore"
 import { useVoiceHintProgressStore } from "@/store/voiceHintProgressStore"
-import type { Check, ChecklistItem, ValidationRule } from "@/types/checklist"
+import type { ChecklistItem } from "@/types/checklist"
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -18,164 +16,6 @@ import type { Check, ChecklistItem, ValidationRule } from "@/types/checklist"
 
 const SILENT_COMPLETION_DELAY_MS = 2000
 const AUTO_CHECK_RETRY_DELAY = 2000
-
-const NUMBER_WORD_PATTERN = `(?:zero|one|two|three|four|five|six|seven|eight|nine|niner|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand)`
-const NUMBER_WORDS_RE = new RegExp(`\\b${NUMBER_WORD_PATTERN}(?:[\\s-]+${NUMBER_WORD_PATTERN}){0,3}\\b`, "i")
-
-// ---------------------------------------------------------------------------
-// Speech input
-// ---------------------------------------------------------------------------
-
-async function waitForSpeechResponse(signal: AbortSignal): Promise<string | null> {
-  if (signal.aborted) return null
-
-  return new Promise<string | null>((resolve) => {
-    let unlistenFn: (() => void) | null = null
-    let resolved = false
-
-    const done = (value: string | null) => {
-      if (resolved) return
-      resolved = true
-      unlistenFn?.()
-      resolve(value)
-    }
-
-    signal.addEventListener("abort", () => done(null), { once: true })
-
-    listen<{ text?: string; type?: string }>("speech_recognized", (event) => {
-      if (event.payload?.type === "speech_unrecognized") return
-      const text = event.payload?.text?.trim().toLowerCase()
-      if (text) done(text)
-    }).then((fn) => {
-      unlistenFn = fn
-      if (signal.aborted) done(null)
-    })
-  })
-}
-
-function matchesResponse(spoken: string, token: string): boolean {
-  if (token === "*") return true
-  if (token === "#2") return /\b\d{2}\b/.test(spoken)
-  if (token === "#3") return /\b\d{3}\b/.test(spoken)
-  if (token === "#4") return /\b\d{4}\b/.test(spoken)
-  return spoken.includes(token.toLowerCase())
-}
-
-function matchesAnyResponse(spoken: string, responses: string[]): boolean {
-  return responses.some((r) => matchesResponse(spoken, r))
-}
-
-// ---------------------------------------------------------------------------
-// SimVar / store readers
-// ---------------------------------------------------------------------------
-
-function getStoreValue(storePath: string): string | undefined {
-  const state = usePerformanceStore.getState() as unknown as Record<string, Record<string, string>>
-  const [section, key] = storePath.split(".")
-  return state[section]?.[key]
-}
-
-async function readSimVar(expression: string): Promise<number | null> {
-  const value = await readSimvar(expression)
-  console.log(`[ChecklistRunner] readSimVar("${expression}") → ${value}`)
-  return value
-}
-
-// ---------------------------------------------------------------------------
-// Check evaluation
-// ---------------------------------------------------------------------------
-
-async function runChecks(checks: Check[], signal: AbortSignal): Promise<boolean> {
-  for (const check of checks) {
-    let pass = false
-
-    if (check.type === "any") {
-      for (const group of check.groups ?? []) {
-        if (await runChecks(group, signal)) {
-          pass = true
-          break
-        }
-      }
-    }
-
-    if (check.type === "simvar") {
-      const raw = await readSimVar(check.var!)
-      signal.throwIfAborted()
-
-      let expected: number | null = null
-      if (typeof check.expected === "boolean") {
-        expected = check.expected ? 1 : 0
-      } else if (typeof check.expected === "number") {
-        expected = check.expected
-      } else if (typeof check.expected === "object" && check.expected !== null) {
-        const storeRaw = getStoreValue(check.expected.store)
-        if (storeRaw !== undefined) {
-          const n = parseFloat(String(storeRaw))
-          expected = isNaN(n) ? null : n
-        }
-      }
-
-      if (typeof check.expected === "boolean") {
-        // Boolean SimVars: compare truthy/falsy
-        const rawBool = raw !== null ? (raw > 0.5 ? 1 : 0) : null
-        pass = rawBool !== null && expected !== null && rawBool === expected
-      } else {
-        // Numeric SimVars: compare with tolerance
-        pass = raw !== null && expected !== null && Math.abs(raw - expected) < 0.5
-      }
-    }
-
-    if (check.type === "store") {
-      pass = getStoreValue(check.store!) === check.equals
-    }
-
-    if (!pass) {
-      console.log(
-        `[ChecklistRunner] check FAILED: type="${check.type}" var="${check.var ?? check.store}" expected="${check.expected ?? check.equals}"`
-      )
-      return false
-    }
-  }
-
-  return true
-}
-
-async function findPassingRule(
-  validations: ValidationRule[],
-  spoken: string,
-  signal: AbortSignal
-): Promise<ValidationRule | null> {
-  // Find the rule whose response token best (longest) matches spoken
-  let bestMatch: ValidationRule | undefined
-  let bestLen = -1
-
-  for (const rule of validations) {
-    for (const token of rule.when.responses ?? []) {
-      if (matchesResponse(spoken, token) && token.length > bestLen) {
-        bestLen = token.length
-        bestMatch = rule
-      }
-    }
-  }
-
-  // If a response-based rule matched, only check that one
-  if (bestMatch) {
-    const ok = await runChecks(bestMatch.checks ?? [], signal)
-    return ok ? bestMatch : null
-  }
-
-  // Silent mode and items without response rules land here
-  for (const rule of validations) {
-    const w = rule.when
-    const conditionMet = (w.store && getStoreValue(w.store.path) === w.store.equals) || w.always === true
-    if (!conditionMet) continue
-
-    const ok = await runChecks(rule.checks ?? [], signal)
-    if (ok) return rule
-  }
-
-  return null
-}
 
 // ---------------------------------------------------------------------------
 // Checklist runner
@@ -231,19 +71,19 @@ class ChecklistRunner {
         const allPassed = await this.runItems(checklist.items, ecl, signal)
         ecl?.finish(allPassed)
         await playSoundAndWait(checklist.completion)
-        store.setExecutionState("completed")
+        store.setExecutionState(allPassed ? "completed" : "error")
         this.onChecklistCompleted(checklist.id)
       }
     } catch (err) {
       ecl?.finish(false)
       if (signal.aborted) {
-        // Replaced by another checklist: the status is already about that one
+        // If another checklist replaced this one, the status already belongs to the new checklist
         if (!this.abortController) store.setExecutionState("aborted")
       } else {
         store.setError(String(err))
       }
     } finally {
-      // A replaced checklist ends after the new one started, which must stay cancellable
+      // A replaced checklist can end after the new one starts, and must not clear the new one's controller
       if (this.abortController === controller) this.abortController = null
     }
   }
@@ -312,12 +152,17 @@ class ChecklistRunner {
 
     if (!item.challenge) {
       const passed = await this.runAutoCheckItem(item, signal)
-      setStepStatus(index, "complete")
+      setStepStatus(index, passed ? "complete" : "failed")
       return passed ? "passed" : "failed"
     }
 
     const result = await this.runInteractiveItem(item, signal)
     if (result === "aborted") return result // status left as "active"; execution is stopping anyway
+
+    if (result === "failed") {
+      setStepStatus(index, "failed")
+      return result
+    }
 
     if (item.copilot_response) {
       await playSoundAndWait(item.copilot_response)
@@ -360,7 +205,7 @@ class ChecklistRunner {
       await playSoundAndWait(item.challenge!)
       signal.throwIfAborted()
 
-      const spoken = await this.waitForValidResponse(item, responseList, signal)
+      const spoken = await waitForValidResponse(item, responseList, signal)
       if (spoken === null) return "aborted"
       signal.throwIfAborted()
 
@@ -378,126 +223,9 @@ class ChecklistRunner {
         }
       }
 
-      if (item.takeoff_confirmation) {
-        await this.playTakeoffConfirmation()
-      }
-
-      if (item.rwy_confirmation) {
-        await this.playRwyConfirmation()
-      }
-
-      if (item.baro_confirmation) {
-        await this.playBaroConfirmation(spoken)
-      }
-
+      await playReadback(item, spoken)
       return "passed"
     }
-  }
-
-  // A takeoff or baro readback missing its numbers is ignored, so the PF can say it again
-  private async waitForValidResponse(
-    item: ChecklistItem,
-    responseList: string[],
-    signal: AbortSignal
-  ): Promise<string | null> {
-    while (true) {
-      const spoken = await waitForSpeechResponse(signal)
-      if (spoken === null) return null
-
-      if (responseList.length === 0 || matchesAnyResponse(spoken, responseList)) {
-        if (item.takeoff_confirmation && !spoken.includes("set and checked")) {
-          const { thrustSetting } = usePerformanceStore.getState().takeoff
-          const hasV1 = /\bv\s*1\b/.test(spoken) || /\bv\s*one\b/i.test(spoken)
-          const hasVR = /\bv\s*r\b/.test(spoken) || /\bv\s*rotate\b/i.test(spoken)
-          const hasV2 = /\bv\s*2\b/.test(spoken) || /\bv\s*two\b/i.test(spoken)
-          const hasThrust = thrustSetting === "flex" ? /\bflex\b/i.test(spoken) : /\btoga\b/i.test(spoken)
-          if (!(hasV1 && hasVR && hasV2 && hasThrust)) continue
-        }
-
-        const expectsFeet = responseList.some((r) => r.toLowerCase().includes("feet"))
-        if ((item.baro_confirmation || expectsFeet) && !spoken.includes("set and checked")) {
-          if (!(/\b\d{2,4}\b/.test(spoken) || NUMBER_WORDS_RE.test(spoken))) continue
-        }
-
-        return spoken
-      }
-    }
-  }
-
-  private async playTakeoffConfirmation(): Promise<void> {
-    const { v1, vr, v2, thrustSetting } = usePerformanceStore.getState().takeoff
-    const t = useTelemetryStore.getState().telemetry
-    const digits = (n: number) =>
-      String(Math.round(n))
-        .split("")
-        .map((d) => `${d}.ogg`)
-
-    const filenames: string[] = ["v_one.ogg", ...digits(v1), "v_r.ogg", ...digits(vr), "v_2.ogg", ...digits(v2)]
-
-    if (thrustSetting === "flex") {
-      const flexTemp = t?.iniFlexTemperature ?? 0
-      filenames.push("flex.ogg", ...digits(flexTemp))
-    } else {
-      filenames.push("TOGA.ogg")
-    }
-
-    await playSoundSequence(filenames)
-  }
-
-  private async playBaroConfirmation(spoken: string): Promise<void> {
-    const t = useTelemetryStore.getState().telemetry
-    if (t === null) return
-
-    const spokenMatch = spoken.match(/\b(\d{3,4})\b/)
-    const spokenNum = spokenMatch ? parseInt(spokenMatch[1], 10) : null
-    const isHpa = spokenNum !== null ? spokenNum >= 920 && spokenNum <= 1060 : t.cptBaro === 1
-    const value = isHpa ? Math.round(t.captAltimeterSettingMB ?? 0) : Math.round((t.captAltimeterSettingHG ?? 0) * 100)
-    const filenames = [
-      ...String(value)
-        .split("")
-        .map((d) => `${d}.ogg`),
-      "set.ogg"
-    ]
-    await playSoundSequence(filenames)
-  }
-
-  private async playRwyConfirmation(): Promise<void> {
-    const { runway } = usePerformanceStore.getState().takeoff
-
-    // Separate runway numbers from trailing orientation letter (e.g., "08L" -> "08" and "L")
-    const match = runway
-      ?.trim()
-      .toUpperCase()
-      .match(/^([0-9]+)([LCR])?$/)
-
-    // No runway set, or one we can't read back - still acknowledge the item
-    if (!match) {
-      await playSoundAndWait("confirmed.ogg")
-      return
-    }
-
-    const [, numStr, parallel] = match
-
-    // Turn runway numbers into individual sound files (e.g. "08" -> ["0.ogg", "8.ogg"])
-    const filenames: string[] = numStr.split("").map((d) => `${d}.ogg`)
-
-    // If parallel orientation exists, add it before the confirmation phrase
-    if (parallel) {
-      const parallelMap: Record<string, string> = {
-        L: "left.ogg",
-        C: "center.ogg",
-        R: "right.ogg"
-      }
-
-      if (parallelMap[parallel]) {
-        filenames.push(parallelMap[parallel])
-      }
-    }
-
-    // Append confirmation at the very end
-    filenames.push("confirmed.ogg")
-
-    await playSoundSequence(filenames)
   }
 
   // ── Completion side-effects ───────────────────────────────────────────────

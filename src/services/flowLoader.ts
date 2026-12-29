@@ -6,6 +6,7 @@ import afterLanding from "@/data/flows/14_after_landing.json"
 import shutdown_e1 from "@/data/flows/14a_shutdown_eng1.json"
 import shutdown_e2 from "@/data/flows/14b_shutdown_eng2.json"
 import parking from "@/data/flows/15_shutdown.json"
+import securingAircraft from "@/data/flows/16_securing_aircraft.json"
 import prelimCockpitPrep from "@/data/flows/1_prelim_cockpit_prep.json"
 import cockpitPrep from "@/data/flows/2_cockpit_prep.json"
 import beforeStart from "@/data/flows/3_before_start.json"
@@ -42,6 +43,7 @@ export const ALL_FLOWS: Flow[] = [
   shutdown_e1,
   shutdown_e2,
   parking,
+  securingAircraft,
   curtains_open,
   curtains_close,
   table_open,

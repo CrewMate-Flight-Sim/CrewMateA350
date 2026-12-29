@@ -4,6 +4,7 @@ import { abortChecklist, executeChecklist } from "@/services/checklistRunner"
 import { executeFlow } from "@/services/flowRunner"
 import { playSound, playSoundSequence } from "@/services/playSounds"
 import { buildGoAroundAltSequence, buildPassingAltitudeSequence } from "@/services/soundSequences"
+import { useFlowStore } from "@/store/flowStore"
 import { useGroundEngineerStore } from "@/store/groundEngineerStore"
 import { usePassingAltitudeStore } from "@/store/passingAltitudeStore"
 import { usePerformanceStore } from "@/store/performanceStore"
@@ -100,6 +101,14 @@ const groundService =
     await action()
     await playSound(sound, { pack: gePack() })
   }
+
+// No checklist if the flow was cancelled or refused
+const secureAircraft = async () => {
+  await executeFlow("securing_aircraft")
+  const { currentFlow, executionState } = useFlowStore.getState()
+  if (currentFlow?.id === "securing_aircraft" && executionState === "completed")
+    await executeChecklist("secure_aircraft")
+}
 
 export const DISCRETE_COMMAND_MAP: Record<string, CommandHandler> = {
   // ── Gear ──────────────────────────────────────────────────────────────────
@@ -255,7 +264,7 @@ export const DISCRETE_COMMAND_MAP: Record<string, CommandHandler> = {
   checklist_approach: () => executeChecklist("approach"),
   checklist_landing: () => executeChecklist("landing"),
   checklist_parking: () => executeChecklist("parking"),
-  checklist_secure_aircraft: () => executeChecklist("secure_aircraft"),
+  checklist_secure_aircraft: secureAircraft,
   checklist_cancel: () => abortChecklist(),
 
   // ── RTO / Continue  ─────────────────────────────────────

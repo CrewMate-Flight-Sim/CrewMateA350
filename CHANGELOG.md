@@ -1,9 +1,12 @@
 # Changelog
 
-## Unreleased
+## [1.4.0] - xxxx-xx-xx
 
-- The aircraft's own checklist had to be ticked by hand while the FO read it - the FO now opens it on the right MFD, ticks each item as you answer and completes it; you can switch this off in Settings - @marxio09dio
-- If you started a checklist while another was running, you could not cancel the new one - "cancel checklist" and the stop button now work - @marxio09dio
+- The aircraft's own checklist had to be ticked by hand while the FO read it - the FO now opens it on the FO MFD, ticks each item as you answer and marks it complete; you can switch this off in Settings - @marxio09dio
+- If you started a checklist or flow while another was running, you could not cancel the new one - "cancel checklist" and the stop button now work - @marxio09dio
+- With "Hold checklist on incorrect item" off, a checklist with a failed item still showed as complete - the main window now lists what failed - @marxio09dio
+- The shutdown flow did not always start after "shutdown engine one" and "shutdown engine two" - it now starts once both engines are off - @marxio09dio
+- When securing the aircraft you had to switch off crew oxygen, emergency exit lights, signs, exterior lights and the APU yourself - the FO now does it when you say "secure aircraft checklist" - @marxio09dio
 - ALT RPTG, ADS-B RPTG and ADS-B TRAFFIC had to be switched on by hand - the FO now presses DEFAULT SETTINGS on the SURV page during the before start flow - @marxio09dio
 - ALT RPTG and ADS-B TRAFFIC stayed on after shutdown - the shutdown flow now sets XPDR to STBY on the SURV page, which turns both off - @marxio09dio
 

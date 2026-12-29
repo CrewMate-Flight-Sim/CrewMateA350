@@ -169,8 +169,11 @@ export function useAutoFlows() {
     p.spoilersArmed = t.spoilersArmed ?? 0
     p.landingGear = t.landingGear ?? 1
     p.alt = t.alt ?? 0
-    p.mixture1 = t.mixture1 ?? 1
-    p.mixture2 = t.mixture2 ?? 1
+    // Not updated while a flow runs, so an engine cut off by its own flow still triggers the shutdown flow
+    if (!isRunning) {
+      p.mixture1 = t.mixture1 ?? 1
+      p.mixture2 = t.mixture2 ?? 1
+    }
   }
 
   useTelemetryTick(tick)

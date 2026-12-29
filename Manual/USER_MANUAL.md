@@ -209,6 +209,8 @@ The before start flow takes TCAS out of standby and sets the transponder mode, t
 ### Securing the Aircraft
 
 - After the last passenger leaves (if securing the aircraft), call for the SECURING THE AIRCRAFT checklist.
+- The FO first does the PM's items: crew oxygen, exterior lights, APU bleed, APU, emergency exit lights and signs off. The checklist starts when they are done. This only works on the ground with both engines off.
+- The parking brake, the ADIRS, external power and the batteries stay with you.
 - The shutdown flow returns TCAS and the transponder to standby. The FO opens the SURV page and sets XPDR to STBY there, which also switches off ALT RPTG and ADS-B TRAFFIC. ADS-B RPTG stays on, as the aircraft leaves it.
 
 ---
