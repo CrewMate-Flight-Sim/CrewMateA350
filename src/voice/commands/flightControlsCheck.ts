@@ -1,5 +1,5 @@
-import { executeFlow } from "@/services/flowRunner"
-import { playSound, waitForSoundFinished } from "@/services/playSounds"
+import { playSound, waitForSoundFinished } from "@/services/audio/playSounds"
+import { executeFlow } from "@/services/flows/flowRunner"
 import { useFlightControlsCheckStore } from "@/store/flightControlsCheckStore"
 import { useTelemetryStore } from "@/store/telemetryStore"
 import type { Telemetry } from "@/store/telemetryStore"

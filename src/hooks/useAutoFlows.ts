@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react"
 
 import { useTelemetryTick } from "@/hooks/useTelemetryTick"
-import { executeFlow } from "@/services/flowRunner"
+import { executeFlow } from "@/services/flows/flowRunner"
 import { useFlowStore } from "@/store/flowStore"
 import { useGoAroundStore } from "@/store/goAroundStore"
 import { useTelemetryStore } from "@/store/telemetryStore"

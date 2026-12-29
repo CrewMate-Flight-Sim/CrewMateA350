@@ -1,5 +1,5 @@
 import { setLvar } from "@/API/simvarApi"
-import { playSound } from "@/services/playSounds"
+import { playSound } from "@/services/audio/playSounds"
 import { useTelemetryStore } from "@/store/telemetryStore"
 
 const WIPERS_SPEED_LIMIT = 230 // knots

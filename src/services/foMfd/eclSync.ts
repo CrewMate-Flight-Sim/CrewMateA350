@@ -1,6 +1,6 @@
 import { readSimvar, setLvar } from "@/API/simvarApi"
 import { delay } from "@/lib/utils"
-import { FO_MFD_PAGE, FoMfd, REDRAW_MS } from "@/services/foMfd"
+import { FO_MFD_PAGE, FoMfd, REDRAW_MS } from "@/services/foMfd/foMfd"
 import { useSettingsStore } from "@/store/settingsStore"
 import type { Checklist, ChecklistItem } from "@/types/checklist"
 

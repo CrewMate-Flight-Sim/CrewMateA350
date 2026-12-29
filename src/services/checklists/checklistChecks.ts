@@ -1,5 +1,5 @@
 import { readSimvar } from "@/API/simvarApi"
-import { matchesResponse } from "@/services/checklistSpeech"
+import { matchesResponse } from "@/services/checklists/checklistSpeech"
 import { usePerformanceStore } from "@/store/performanceStore"
 import type { Check, ValidationRule } from "@/types/checklist"
 

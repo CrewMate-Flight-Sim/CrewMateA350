@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react"
 
 import { simvarSet } from "@/API/simvarApi"
 import { useTelemetryTick } from "@/hooks/useTelemetryTick"
-import { playSound, isSoundPlaying } from "@/services/playSounds"
+import { playSound, isSoundPlaying } from "@/services/audio/playSounds"
 import { useGoAroundStore } from "@/store/goAroundStore"
 import { usePassingAltitudeStore } from "@/store/passingAltitudeStore"
 import { useRtoStore } from "@/store/rtoStore"

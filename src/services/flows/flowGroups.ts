@@ -1,4 +1,4 @@
-import { ALL_FLOWS } from "@/services/flowLoader"
+import { ALL_FLOWS } from "@/services/flows/flowLoader"
 import type { Telemetry } from "@/store/telemetryStore"
 import type { Flow } from "@/types/flow"
 

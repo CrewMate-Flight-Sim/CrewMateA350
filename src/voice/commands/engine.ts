@@ -1,6 +1,6 @@
 import { setLvar, simvarGet } from "@/API/simvarApi"
 import { delay } from "@/lib/utils"
-import { executeFlow } from "@/services/flowRunner"
+import { executeFlow } from "@/services/flows/flowRunner"
 
 export async function setIgnKnob(position: number) {
   await setLvar(position, "INI_IGNITION_KNOB", "ignition knob")

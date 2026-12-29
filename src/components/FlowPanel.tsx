@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from "react"
 
 import { RunRow } from "@/components/RunRow"
-import { getFlowGroups, getFlowPhase } from "@/services/flowGroups"
-import { ALL_FLOWS } from "@/services/flowLoader"
-import { abortFlow, executeFlow } from "@/services/flowRunner"
+import { getFlowGroups, getFlowPhase } from "@/services/flows/flowGroups"
+import { ALL_FLOWS } from "@/services/flows/flowLoader"
+import { abortFlow, executeFlow } from "@/services/flows/flowRunner"
 import { useFlowStore } from "@/store/flowStore"
 import { useTelemetryStore } from "@/store/telemetryStore"
 import { useVoiceHintProgressStore } from "@/store/voiceHintProgressStore"

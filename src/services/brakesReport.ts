@@ -1,6 +1,6 @@
 import { simvarGet } from "@/API/simvarApi"
 import { delay } from "@/lib/utils"
-import { playSound, playSoundSequence } from "@/services/playSounds"
+import { playSound, playSoundSequence } from "@/services/audio/playSounds"
 
 // The EFB maintenance page turns red at these values
 const TYRE_WORN = 160

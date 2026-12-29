@@ -1,4 +1,4 @@
-import { playSoundAndWait, playSoundSequence } from "@/services/playSounds"
+import { playSoundAndWait, playSoundSequence } from "@/services/audio/playSounds"
 import { usePerformanceStore } from "@/store/performanceStore"
 import { useTelemetryStore } from "@/store/telemetryStore"
 import type { ChecklistItem } from "@/types/checklist"

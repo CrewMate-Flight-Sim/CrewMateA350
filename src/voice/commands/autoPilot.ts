@@ -1,5 +1,5 @@
 import { setLvar } from "@/API/simvarApi"
-import { playSound } from "@/services/playSounds"
+import { playSound } from "@/services/audio/playSounds"
 
 // Autopilot commands
 export async function setAutoPilot(position: number) {

@@ -1,8 +1,8 @@
 import { useMemo } from "react"
 
-import { getDisplayResponses } from "@/services/checklistResponseHelper"
-import { resolveVoiceHints } from "@/services/voiceHintResolver"
-import type { VoiceHintPhase } from "@/services/voiceHintResolver"
+import { getDisplayResponses } from "@/services/voiceHints/checklistResponseHelper"
+import { resolveVoiceHints } from "@/services/voiceHints/voiceHintResolver"
+import type { VoiceHintPhase } from "@/services/voiceHints/voiceHintResolver"
 import { useChecklistStore } from "@/store/checklistStore"
 import { useGroundEngineerStore } from "@/store/groundEngineerStore"
 import { usePreflightTimerStore } from "@/store/preflightTimerStore"

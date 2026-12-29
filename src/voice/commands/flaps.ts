@@ -1,6 +1,6 @@
 import { delay } from "@/lib/utils"
+import { playSound } from "@/services/audio/playSounds"
 import { moveFlapsLever } from "@/services/flapsLever"
-import { playSound } from "@/services/playSounds"
 import { useTelemetryStore } from "@/store/telemetryStore"
 
 type A350Variant = "A350-900" | "A350-1000"

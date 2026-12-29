@@ -1,6 +1,6 @@
 import { readSimvar } from "@/API/simvarApi"
 import { delay } from "@/lib/utils"
-import { FO_MFD_PAGE, FoMfd } from "@/services/foMfd"
+import { FO_MFD_PAGE, FoMfd } from "@/services/foMfd/foMfd"
 
 const SURV_PAGE = 91
 const XPDR_MODE = "(L:INI_TCAS_STBY_STATE)"

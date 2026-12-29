@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react"
 
 import { RunRow } from "@/components/RunRow"
-import { ALL_CHECKLISTS } from "@/services/checklistLoader"
-import { abortChecklist, executeChecklist } from "@/services/checklistRunner"
+import { ALL_CHECKLISTS } from "@/services/checklists/checklistLoader"
+import { abortChecklist, executeChecklist } from "@/services/checklists/checklistRunner"
 import { useChecklistStore } from "@/store/checklistStore"
 
 export function ChecklistPanel({ disabled }: { disabled: boolean }) {
