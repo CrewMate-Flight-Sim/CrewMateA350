@@ -12,7 +12,7 @@ type RelayInfo = { status: RelayStatus; bundledVersion: string }
 export function useFmsRelay() {
   const [status, setStatus] = useState<RelayStatus | null>(null)
   const [bundledVersion, setBundledVersion] = useState("")
-  const [installing, setInstalling] = useState(false)
+  const [isInstalling, setIsInstalling] = useState(false)
 
   useEffect(() => {
     invoke<RelayInfo>("get_relay_status")
@@ -30,7 +30,7 @@ export function useFmsRelay() {
   }, [])
 
   const install = useCallback(async () => {
-    setInstalling(true)
+    setIsInstalling(true)
     try {
       await invoke("install_relay")
       console.log("[FmsRelay] Add-on installed")
@@ -39,9 +39,9 @@ export function useFmsRelay() {
       console.error("[FmsRelay] Failed to install the add-on:", error)
       setStatus("failed")
     } finally {
-      setInstalling(false)
+      setIsInstalling(false)
     }
   }, [])
 
-  return { status, bundledVersion, installing, install }
+  return { status, bundledVersion, isInstalling, install }
 }

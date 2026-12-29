@@ -1,4 +1,4 @@
-import { setLvar } from "@/API/simvarApi"
+import { setLvar } from "@/api/simvarApi"
 
 export async function setStdBaro(position: number) {
   await setLvar(position, "XMLVAR_Baro1_Mode", "captain baro mode")

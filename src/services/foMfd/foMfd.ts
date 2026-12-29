@@ -1,4 +1,4 @@
-import { readSimvar } from "@/API/simvarApi"
+import { readSimvar } from "@/api/simvarApi"
 import { delay } from "@/lib/utils"
 
 export const FO_MFD_PAGE = "(L:INI_FMC_PAGE2)"

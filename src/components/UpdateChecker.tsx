@@ -24,8 +24,8 @@ const STATUS_COLOUR: Record<StatusKind, string> = {
 
 export function UpdateChecker() {
   const [status, setStatus] = useState<Status>({ message: "", kind: "idle" })
-  const [checking, setChecking] = useState(false)
-  const [installing, setInstalling] = useState(false)
+  const [isChecking, setIsChecking] = useState(false)
+  const [isInstalling, setIsInstalling] = useState(false)
   const [updateInfo, setUpdateInfo] = useState<updater.Update | null>(null)
 
   // Results clear to give the space back; an available update and its progress stay
@@ -37,7 +37,7 @@ export function UpdateChecker() {
   }, [status, updateInfo])
 
   const handleCheck = async () => {
-    setChecking(true)
+    setIsChecking(true)
     setStatus({ message: "Checking…", kind: "info" })
     try {
       const res = await updater.check()
@@ -55,13 +55,13 @@ export function UpdateChecker() {
         kind: "error"
       })
     } finally {
-      setChecking(false)
+      setIsChecking(false)
     }
   }
 
   const handleInstall = async () => {
     if (!updateInfo) return
-    setInstalling(true)
+    setIsInstalling(true)
     setStatus({ message: "Starting download…", kind: "info" })
 
     let downloaded = 0
@@ -88,7 +88,7 @@ export function UpdateChecker() {
         kind: "error"
       })
     } finally {
-      setInstalling(false)
+      setIsInstalling(false)
     }
   }
 
@@ -102,20 +102,20 @@ export function UpdateChecker() {
                 aria-label="Install update"
                 variant="ghost"
                 onClick={handleInstall}
-                disabled={installing}
+                disabled={isInstalling}
                 className="size-6 shrink-0 p-0"
               >
-                <Download className={cn("w-4 h-4", installing && "animate-pulse motion-reduce:animate-none")} />
+                <Download className={cn("w-4 h-4", isInstalling && "animate-pulse motion-reduce:animate-none")} />
               </Button>
             ) : (
               <Button
                 aria-label="Check for updates"
                 variant="ghost"
                 onClick={handleCheck}
-                disabled={checking || installing}
+                disabled={isChecking || isInstalling}
                 className="size-6 shrink-0 p-0"
               >
-                <RefreshCcw className={cn("w-4 h-4", checking && "animate-spin motion-reduce:animate-none")} />
+                <RefreshCcw className={cn("w-4 h-4", isChecking && "animate-spin motion-reduce:animate-none")} />
               </Button>
             )}
           </TooltipTrigger>

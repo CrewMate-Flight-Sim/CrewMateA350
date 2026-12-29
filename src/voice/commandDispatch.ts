@@ -1,4 +1,4 @@
-import { simvarGet, simvarSet } from "@/API/simvarApi"
+import { simvarGet, simvarSet } from "@/api/simvarApi"
 import { delay } from "@/lib/utils"
 import { playSound, playSoundSequence } from "@/services/audio/playSounds"
 import { buildGoAroundAltSequence, buildPassingAltitudeSequence } from "@/services/audio/soundSequences"

@@ -13,13 +13,13 @@ export interface TextBarProps {
 }
 
 export function TextBar({ text, isValidCommand, isUnrecognized, ignoredReason, speechKey }: TextBarProps) {
-  const [fresh, setFresh] = useState(false)
+  const [isFresh, setIsFresh] = useState(false)
 
   // The last phrase stays readable; only its color goes back to neutral
   useEffect(() => {
     if (!text) return
-    setFresh(true)
-    const timer = setTimeout(() => setFresh(false), FRESH_MS)
+    setIsFresh(true)
+    const timer = setTimeout(() => setIsFresh(false), FRESH_MS)
     return () => clearTimeout(timer)
   }, [speechKey, text])
 
@@ -29,9 +29,9 @@ export function TextBar({ text, isValidCommand, isUnrecognized, ignoredReason, s
       title={text ?? undefined}
       className={cn(
         "flex min-w-0 flex-1 transition-colors duration-200",
-        fresh && "text-foreground",
-        fresh && isValidCommand && "text-success-text",
-        fresh && isUnrecognized && "text-danger"
+        isFresh && "text-foreground",
+        isFresh && isValidCommand && "text-success-text",
+        isFresh && isUnrecognized && "text-danger"
       )}
     >
       <span className="truncate">

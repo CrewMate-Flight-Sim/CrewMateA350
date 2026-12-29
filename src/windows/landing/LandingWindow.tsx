@@ -18,7 +18,7 @@ const MISSED_ALT_STEP = 100
 
 export function LandingWindow() {
   const { landing, setLandingData } = usePerformanceStore()
-  const [editingMissed, setEditingMissed] = useState(false)
+  const [isEditingMissed, setIsEditingMissed] = useState(false)
   const missedRef = useRef<HTMLInputElement>(null)
 
   useCloseOnEscape()
@@ -56,7 +56,7 @@ export function LandingWindow() {
 
   // A half-typed altitude is not a mistake yet
   const missedInvalid =
-    landing.missedAltitude > MISSED_ALT_MAX || (!editingMissed && landing.missedAltitude < MISSED_ALT_MIN)
+    landing.missedAltitude > MISSED_ALT_MAX || (!isEditingMissed && landing.missedAltitude < MISSED_ALT_MIN)
 
   return (
     <main className="flex h-screen flex-col gap-2.5 bg-background p-3.5 text-foreground">
@@ -78,8 +78,8 @@ export function LandingWindow() {
             name="missedAltitude"
             value={landing.missedAltitude || ""}
             onChange={(e) => handleChange("missedAltitude", Number(e.target.value))}
-            onFocus={() => setEditingMissed(true)}
-            onBlur={() => setEditingMissed(false)}
+            onFocus={() => setIsEditingMissed(true)}
+            onBlur={() => setIsEditingMissed(false)}
             onWheel={(e) => handleMissedWheel(e.deltaY)}
             aria-invalid={missedInvalid}
             aria-describedby="missed-warning"

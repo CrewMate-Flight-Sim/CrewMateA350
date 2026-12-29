@@ -1,4 +1,4 @@
-import { setLvar, simvarGet } from "@/API/simvarApi"
+import { setLvar, simvarGet } from "@/api/simvarApi"
 import { delay } from "@/lib/utils"
 import { executeFlow } from "@/services/flows/flowRunner"
 

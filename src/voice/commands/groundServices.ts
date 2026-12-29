@@ -1,5 +1,5 @@
-import { gsxClient } from "@/API/gsxApi"
-import { setLvar } from "@/API/simvarApi"
+import { gsxClient } from "@/api/gsxApi"
+import { setLvar } from "@/api/simvarApi"
 
 gsxClient.connect()
 

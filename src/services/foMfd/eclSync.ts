@@ -1,4 +1,4 @@
-import { readSimvar, setLvar } from "@/API/simvarApi"
+import { readSimvar, setLvar } from "@/api/simvarApi"
 import { delay } from "@/lib/utils"
 import { FO_MFD_PAGE, FoMfd, REDRAW_MS } from "@/services/foMfd/foMfd"
 import { useSettingsStore } from "@/store/settingsStore"

@@ -1,4 +1,4 @@
-import { setLvar } from "@/API/simvarApi"
+import { setLvar } from "@/api/simvarApi"
 import { playSound } from "@/services/audio/playSounds"
 import { useTelemetryStore } from "@/store/telemetryStore"
 

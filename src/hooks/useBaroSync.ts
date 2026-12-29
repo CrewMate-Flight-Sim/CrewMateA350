@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react"
 
-import { simvarSet } from "@/API/simvarApi"
+import { simvarSet } from "@/api/simvarApi"
 import { useTelemetryStore } from "@/store/telemetryStore"
 
 const COOLDOWN_MS = 500

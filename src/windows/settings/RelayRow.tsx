@@ -18,7 +18,7 @@ const INSTALL_LABEL: Partial<Record<RelayStatus, string>> = {
 }
 
 export function RelayRow() {
-  const { status, installing, install } = useFmsRelay()
+  const { status, isInstalling, install } = useFmsRelay()
   const installLabel = status && INSTALL_LABEL[status]
 
   return (
@@ -37,7 +37,7 @@ export function RelayRow() {
         <Button
           variant="secondary"
           onClick={install}
-          disabled={installing}
+          disabled={isInstalling}
           aria-label={`${installLabel} FMS Relay`}
           className="h-7 px-3 text-[13px]"
         >

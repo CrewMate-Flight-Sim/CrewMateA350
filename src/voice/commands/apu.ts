@@ -1,4 +1,4 @@
-import { setLvar } from "@/API/simvarApi"
+import { setLvar } from "@/api/simvarApi"
 import { delay } from "@/lib/utils"
 
 export async function setStartAPU(position: number) {

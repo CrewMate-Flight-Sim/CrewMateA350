@@ -1,4 +1,4 @@
-import { readSimvar } from "@/API/simvarApi"
+import { readSimvar } from "@/api/simvarApi"
 import { delay } from "@/lib/utils"
 import { FO_MFD_PAGE, FoMfd } from "@/services/foMfd/foMfd"
 

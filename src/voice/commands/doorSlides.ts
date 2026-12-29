@@ -1,4 +1,4 @@
-import { setLvar, simvarGet } from "@/API/simvarApi"
+import { setLvar, simvarGet } from "@/api/simvarApi"
 
 export async function setDoorSlides(shouldArm: boolean) {
   const armed = await simvarGet("(L:INI_DOOR0_ARMED)").catch((error) => {

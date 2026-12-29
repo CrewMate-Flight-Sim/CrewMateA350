@@ -1,4 +1,4 @@
-import { setLvar } from "@/API/simvarApi"
+import { setLvar } from "@/api/simvarApi"
 
 export async function setLandingLights(position: number) {
   await setLvar(position, "INI_LIGHTS_LANDING", "landing lights")

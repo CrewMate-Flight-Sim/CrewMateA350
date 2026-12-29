@@ -7,7 +7,7 @@ import { ChecklistPanel } from "@/components/ChecklistPanel"
 import { FlowPanel } from "@/components/FlowPanel"
 import { Footer } from "@/components/Footer"
 import { IconToolbar } from "@/components/IconToolbar"
-import { StatusPanel } from "@/components/StatusPanel"
+import { StatusPanel } from "@/components/status/StatusPanel"
 import { useAutoFlows } from "@/hooks/useAutoFlows"
 import { useBaroSync } from "@/hooks/useBaroSync"
 import { useCallouts } from "@/hooks/useCallouts"
@@ -35,8 +35,8 @@ function App() {
   const voiceEnabled = useSettingsStore((state) => state.voiceEnabled)
   const setVoiceEnabled = useSettingsStore((state) => state.setVoiceEnabled)
   const voiceMode = useSettingsStore((state) => state.voiceMode)
-  const [pttHeld, setPttHeld] = useState(false)
-  const [holdMuted, setHoldMuted] = useState(false)
+  const [isPttHeld, setIsPttHeld] = useState(false)
+  const [isHoldMuted, setIsHoldMuted] = useState(false)
   const takeoffVr = usePerformanceStore((state) => state.takeoff.vr)
 
   // Latest values for the hardware mic listeners, without re-subscribing on every change
@@ -93,8 +93,8 @@ function App() {
     const unlistenToggle = listen("mic_toggle_pressed", () => {
       if (connectedRef.current) setVoiceEnabled(!voiceEnabledRef.current)
     })
-    const unlistenPtt = listen<{ held: boolean }>("ptt_state", (event) => setPttHeld(event.payload.held))
-    const unlistenHoldMute = listen<{ held: boolean }>("hold_mute_state", (event) => setHoldMuted(event.payload.held))
+    const unlistenPtt = listen<{ held: boolean }>("ptt_state", (event) => setIsPttHeld(event.payload.held))
+    const unlistenHoldMute = listen<{ held: boolean }>("hold_mute_state", (event) => setIsHoldMuted(event.payload.held))
     return () => {
       unlistenToggle.then((f) => f())
       unlistenPtt.then((f) => f())
@@ -109,14 +109,14 @@ function App() {
         voiceAvailable={!speechEngineError}
         voiceEnabled={voiceEnabled}
         voiceMode={voiceMode}
-        pttHeld={pttHeld}
-        holdMuted={holdMuted}
+        pttHeld={isPttHeld}
+        holdMuted={isHoldMuted}
         onToggleVoice={() => setVoiceEnabled(!voiceEnabled)}
       />
       <StatusPanel
         connected={connected}
         voiceEnabled={voiceEnabled}
-        holdMuted={holdMuted}
+        holdMuted={isHoldMuted}
         speechEngineError={speechEngineError}
         hintPhase={voiceHintPhase}
       />

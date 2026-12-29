@@ -1,4 +1,4 @@
-import { simvarSet } from "@/API/simvarApi"
+import { simvarSet } from "@/api/simvarApi"
 import { delay } from "@/lib/utils"
 import { useTelemetryStore } from "@/store/telemetryStore"
 
