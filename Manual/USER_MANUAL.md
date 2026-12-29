@@ -95,6 +95,7 @@ CrewMate does not take the key or button away from MSFS, so pick one that is not
 | **Wing lights on at 10,000 ft in descent**   | On: the FO switches the wing lights on in the 10,000 ft descent flow. Off: the FO leaves them as they are.                                                 |
 | **5 minutes cool down (for engine shutoff)** | On: the FO refuses to shut an engine down until five minutes have passed since landing, and says so. Off: engines can be shut down at any time.            |
 | **Approach deviation calls**                 | On: the FO calls speed, sink rate, bank, pitch, localizer and glide deviations between 1,000 ft and 50 ft (glide down to 100 ft). Off: no deviation calls. |
+| **Tick checklists on the FO MFD**            | On: the FO opens each checklist on the FO MFD and ticks it. Off: the ticking is left to you. See [Checklist on the FO MFD](#checklist-on-the-fo-mfd).      |
 | **FMS Relay**                                | Installs or updates the optional [FMS Relay add-on](#fms-relay-add-on-optional).                                                                           |
 
 ---
@@ -441,6 +442,19 @@ Some items are also verified against the aircraft — if the switch is not actua
 
 The answers that carry numbers — speeds, altimeter settings, minimums, the runway, fuel — are only understood **while a checklist is running**. They are readbacks, not commands: saying them at any other time does nothing.
 
+If you answer an item wrongly and **Hold checklist on incorrect item** is off, the main window lists it under **Not complete** when the checklist ends. **Check again** runs the checklist again.
+
+### Checklist on the FO MFD
+
+While the FO reads a checklist, the FO also opens it on the FO MFD and ticks each item as you answer. When every item has passed, the FO presses C/L COMPLETE and the MFD goes back to the page it was on.
+
+- If an item failed or you cancelled, the FO does not press C/L COMPLETE. The ticks stay and the MFD goes back to its page.
+- Items the aircraft checks by itself, like the beacon or the landing gear, are not ticked by the FO.
+- Leave the FO MFD alone while a checklist runs. If you open another page, the FO stops ticking and only reads the rest. Don't open a different checklist there, because the ticks would land in that one.
+- If the screens lose power when you switch the batteries off, the aircraft does not mark SECURING THE AIRCRAFT complete and clears its ticks. The FO still finishes the checklist. With external power on it completes normally.
+
+To switch this off, clear **Tick checklists on the FO MFD** in [Settings](#settings).
+
 ### Cockpit Preparation
 
 | Item                 | Say                                                                                                                                                              |
@@ -547,6 +561,13 @@ Run silently — the FO checks signs on or auto, spoilers armed, flaps and gear 
 
 - Your response didn't match the expected phrase. Listen to the challenge and use one of the phrases listed in [Checklist Responses](#checklist-responses) (voice matching can be tuned in settings).
 - If a physical switch must be set first (e.g., parking brake), set it in the cockpit before responding.
+
+**The FO reads the checklist but doesn't tick it on the FO MFD**
+
+- Check that **Tick checklists on the FO MFD** is on in Settings.
+- The FO stops ticking for the rest of a checklist if the FO MFD shows another page. The next checklist ticks again.
+- The first checklist after loading a flight can take a few seconds to open. The ticks catch up with your answers.
+- It works through a connection to MSFS on this computer (port 19999). If no checklist is ever ticked, an MSFS or aircraft update may have changed it. Checklists still work by voice, and you can tick the items yourself.
 
 **The FO won't shut the engines down**
 
