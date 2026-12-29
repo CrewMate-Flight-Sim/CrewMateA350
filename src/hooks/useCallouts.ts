@@ -219,7 +219,15 @@ export function useCallouts(vrSpeed: number) {
 
   const tick = async () => {
     const t = useTelemetryStore.getState().telemetry
-    if (!t || t.isSlewActive) return
+    if (!t) {
+      // Sim closed: the next flight starts fresh
+      prev.current = null
+      landing.current = newLandingState()
+      rto.current = newRtoState()
+      deviations.current = newDeviationState()
+      return
+    }
+    if (t.isSlewActive) return
 
     // Seeded from live telemetry, so an app opened in flight doesn't see an edge from zero
     const p = prev.current ?? t

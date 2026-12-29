@@ -11,6 +11,7 @@
 - ALT RPTG and ADS-B TRAFFIC stayed on after shutdown - the shutdown flow now sets XPDR to STBY on the SURV page, which turns both off - @marxio09dio
 - The FO could say "reverse green" or "decel" a second time - each is now called once per landing or rejected takeoff - @marxio09dio
 - Opening the app in flight could set off callouts that did not apply, like "ten thousand" - the FO now waits for the next real one - @marxio09dio
+- After closing the sim, the app still showed as connected and did not pick up a restarted sim - it now shows "Waiting for the aircraft" and reconnects by itself - @marxio09dio
 
 ## [1.3.0] - 2026-12-28
 

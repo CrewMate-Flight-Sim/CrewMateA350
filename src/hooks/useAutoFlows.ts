@@ -90,7 +90,13 @@ export function useAutoFlows() {
 
   const tick = () => {
     const t = useTelemetryStore.getState().telemetry
-    if (!t || t.isSlewActive) return
+    if (!t) {
+      // Sim closed: the next flight starts fresh
+      prev.current = null
+      triggered.current.clear()
+      return
+    }
+    if (t.isSlewActive) return
 
     // Seeded from live telemetry, or a switch already on at app start (e.g. ignition) would look like an edge
     const p = prev.current

@@ -96,7 +96,8 @@ export function useSimConnection() {
         retryRef.current = null
       }
       invoke("stop_telemetry_stream").catch(() => {})
-      useTelemetryStore.getState().setStatus("connecting")
+      // Cleared, or the next flight would be compared with the last values of this one
+      useTelemetryStore.setState({ telemetry: null, status: "connecting" })
     }
 
     // Retry logic: only active while a flight is loaded

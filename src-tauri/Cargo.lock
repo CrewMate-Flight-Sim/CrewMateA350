@@ -767,8 +767,8 @@ dependencies = [
 
 [[package]]
 name = "crewmate-core"
-version = "1.1.0"
-source = "git+https://github.com/CrewMate-Flight-Sim/CrewMate-Core?tag=v1.1.0#b2c636b7d6dd0cb4424dd487315e3d57174bb390"
+version = "1.1.1"
+source = "git+https://github.com/CrewMate-Flight-Sim/CrewMate-Core?tag=v1.1.1#2fa22a46040335e49e957cfa06e564a5097c28f5"
 dependencies = [
  "anyhow",
  "cpal",
